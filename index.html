@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F8F6F1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PRANCHA" />
+  <title>PRANCHA — Mesa de Montagem para Aprovação de Design</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Global Drag Overlay -->
+  <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
+    <div class="drop-overlay__frame">
+      <span class="drop-overlay__peg"></span>
+      <p class="drop-overlay__title">Solte as pranchetas na mesa</p>
+      <p class="drop-overlay__sub">Agrupamento estratégico imediato · PNG, JPG, WebP, SVG</p>
+    </div>
+  </div>
+
+  <!-- Hidden File Input -->
+  <input
+    id="file-input"
+    type="file"
+    accept="image/png,image/jpeg,image/webp,image/svg+xml,image/avif,image/gif"
+    multiple
+    hidden
+  />
+
+  <div class="app-shell">
+    <!-- TOP SHAKER PEG RAIL -->
+    <header class="top-rail">
+      <div class="brand">
+        <div class="brand__mark" aria-hidden="true">
+          <span class="brand__peg"></span>
+        </div>
+        <div class="brand__text">
+          <span class="brand__name">PRANCHA</span>
+          <span class="brand__tag">OFICINA DE APROVAÇÃO</span>
+        </div>
+      </div>
+
+      <!-- Center Viewport Mode Switcher -->
+      <nav class="view-switcher" aria-label="Modo de visualização">
+        <button type="button" class="view-switcher__btn is-active" data-view-mode="canvas">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1.5" y="2.5" width="13" height="11" stroke="currentColor" stroke-width="1.3"/>
+            <line x1="1.5" y1="6" x2="14.5" y2="6" stroke="currentColor" stroke-width="1.2"/>
+          </svg>
+          <span>Prancha Livre</span>
+        </button>
+        <button type="button" class="view-switcher__btn" data-view-mode="iphone">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="4.2" y="1.3" width="7.6" height="13.4" rx="1.6" stroke="currentColor" stroke-width="1.3"/>
+            <line x1="6.8" y1="3.1" x2="9.2" y2="3.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span>Simular iPhone</span>
+        </button>
+        <button type="button" class="view-switcher__btn" data-view-mode="web">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1.3" y="2.3" width="13.4" height="10" rx="1.2" stroke="currentColor" stroke-width="1.3"/>
+            <line x1="5.5" y1="14.2" x2="10.5" y2="14.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span>Simular Web</span>
+        </button>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="top-actions">
+        <button type="button" id="btn-add-files" class="btn btn--secondary" title="Adicionar pranchetas ou colar com Cmd+V">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2.5V13.5M2.5 8H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span>Adicionar Peças</span>
+          <kbd class="kbd-hint">⌘V</kbd>
+        </button>
+
+        <div class="export-menu-wrap">
+          <button type="button" id="btn-export-trigger" class="btn btn--primary" disabled>
+            <span>Exportar Prancha</span>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 2.2V10.8M8 10.8L4.6 7.4M8 10.8L11.4 7.4M2.5 13.4H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <!-- Export Popover -->
+          <div id="export-popover" class="export-popover" hidden>
+            <div class="export-popover__header">
+              <span class="export-popover__eyebrow">SAÍDA DE ARQUIVO ÚNICO</span>
+              <span id="export-spec-summary" class="export-popover__dims">1600 × 3200 px</span>
+            </div>
+
+            <button type="button" class="export-option export-option--featured" data-export-kind="pdf">
+              <div class="export-option__top">
+                <span class="export-option__title">PDF Único · Alta Definição</span>
+                <span class="export-option__badge">Recomendado</span>
+              </div>
+              <p class="export-option__desc">
+                Tipografia e linhas vetoriais + artes em resolução nativa. Ideal para WhatsApp e iPhone (zoom infinito sem compressão).
+              </p>
+            </button>
+
+            <button type="button" class="export-option" data-export-kind="png-2x">
+              <div class="export-option__top">
+                <span class="export-option__title">PNG Master · Retina 2×</span>
+                <span class="export-option__meta">Sem perdas</span>
+              </div>
+              <p class="export-option__desc">
+                Imagem única de altíssima nitidez para abertura direta no navegador, Slack, Notion ou E-mail.
+              </p>
+            </button>
+
+            <button type="button" class="export-option" data-export-kind="jpg-whatsapp">
+              <div class="export-option__top">
+                <span class="export-option__title">JPG Calibrado · Mobile HD</span>
+                <span class="export-option__meta">≤ 4096 px</span>
+              </div>
+              <p class="export-option__desc">
+                Dimensionado no teto exato de mídia mobile para envio rápido como imagem sem recompressão agressiva.
+              </p>
+            </button>
+
+            <div class="export-popover__divider"></div>
+
+            <button type="button" class="export-option export-option--dual" data-export-kind="dual-pack">
+              <div class="export-option__top">
+                <span class="export-option__title">Kit Duplo (PDF iPhone + PNG Web)</span>
+                <span class="export-option__meta">2 arquivos</span>
+              </div>
+              <p class="export-option__desc">
+                Gera de uma só vez a prancha vertical em PDF para celular e o panorama Bento em PNG para desktop.
+              </p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN SHAKER WORKBENCH -->
+    <main class="workbench">
+      <!-- LEFT DRAWER: ARTBOARDS TRAY -->
+      <aside class="panel panel--left" aria-label="Lista de pranchetas">
+        <div class="panel__header">
+          <div class="panel__title-group">
+            <h2 class="panel__title">Pranchetas</h2>
+            <span id="piece-count-badge" class="count-pill">00</span>
+          </div>
+          <button type="button" id="btn-clear-all" class="text-btn" hidden>Limpar</button>
+        </div>
+
+        <!-- Ordering Bar -->
+        <div id="sort-bar" class="sort-bar" hidden>
+          <span class="sort-bar__label">Ordem</span>
+          <div class="segmented segmented--compact" role="group" aria-label="Ordenação das peças">
+            <button type="button" class="segmented__btn is-active" data-sort="strategic" title="Agrupa formatos de forma inteligente">Estratégica</button>
+            <button type="button" class="segmented__btn" data-sort="manual" title="Segue exatamente a ordem da lista abaixo">Manual</button>
+            <button type="button" class="segmented__btn" data-sort="name" title="Ordem alfanumérica pelo nome do arquivo">A–Z</button>
+          </div>
+        </div>
+
+        <div id="artboard-list" class="artboard-list">
+          <div class="tray-empty">
+            <p class="tray-empty__text">Nenhuma peça na mesa.</p>
+            <p class="tray-empty__hint">Suba os arquivos exportados do Figma, Illustrator ou Photoshop para iniciar a montagem.</p>
+          </div>
+        </div>
+
+        <div id="tray-footer-tip" class="tray-footer" hidden>
+          <span class="tray-footer__dot"></span>
+          <span>Use o pino <strong>Unir carrossel</strong> entre peças vizinhas para mantê-las lado a lado.</span>
+        </div>
+      </aside>
+
+      <!-- CENTER STAGE: DRAFTING TABLE & SIMULATORS -->
+      <section class="stage" id="stage-container" aria-label="Mesa de visualização">
+        <!-- Empty State Drafting Table -->
+        <div id="empty-state" class="empty-table">
+          <div class="empty-table__card" id="dropzone-card">
+            <span class="corner corner--tl"></span>
+            <span class="corner corner--tr"></span>
+            <span class="corner corner--bl"></span>
+            <span class="corner corner--br"></span>
+
+            <div class="empty-table__icon" aria-hidden="true">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <rect x="5" y="7" width="34" height="30" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="5" y1="14" x2="39" y2="14" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="10" y="19" width="10" height="13" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="23" y="19" width="11" height="6" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="23" y="27" width="5" height="5" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="30" y="27" width="4" height="5" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+            </div>
+
+            <h1 class="empty-table__headline">Uma única prancha, pronta para aprovação.</h1>
+            <p class="empty-table__body">
+              Arraste todas as pranchetas da campanha de uma só vez. O motor organiza formatos mistos
+              (Stories, Feeds, Carrosséis e Banners) com alinhamento exato para leitura fluida no <strong>iPhone</strong> e na <strong>Web</strong>.
+            </p>
+
+            <div class="empty-table__actions">
+              <button type="button" id="btn-empty-upload" class="btn btn--primary btn--large">
+                Selecionar Pranchetas
+              </button>
+              <button type="button" id="btn-load-sample" class="btn btn--secondary btn--large">
+                Testar com Campanha Exemplo (8 peças)
+              </button>
+            </div>
+
+            <div class="empty-table__specs">
+              <span>PNG · JPG · WebP · SVG</span>
+              <span>·</span>
+              <span>Colar direto com ⌘V</span>
+              <span>·</span>
+              <span>100% Local &amp; Privado</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. Free Canvas Viewport -->
+        <div id="viewport-canvas" class="viewport-canvas" hidden>
+          <div id="canvas-transform-layer" class="canvas-transform-layer">
+            <canvas id="board-canvas"></canvas>
+          </div>
+
+          <!-- Floating Precision Zoom HUD -->
+          <div class="canvas-hud">
+            <button type="button" id="btn-zoom-out" class="hud-btn" title="Diminuir zoom (−)">−</button>
+            <button type="button" id="btn-zoom-fit" class="hud-readout" title="Ajustar prancha à tela (0)">100%</button>
+            <button type="button" id="btn-zoom-in" class="hud-btn" title="Aumentar zoom (+)">+</button>
+            <span class="hud-sep"></span>
+            <button type="button" id="btn-fit-screen" class="hud-text-btn">Ajustar</button>
+            <span class="hud-sep"></span>
+            <span id="hud-dimensions" class="hud-dims">1600 × 2400 px</span>
+          </div>
+        </div>
+
+        <!-- 2. Interactive iPhone 16 Pro Simulator -->
+        <div id="viewport-iphone" class="viewport-simulator" hidden>
+          <div class="sim-toolbar">
+            <span class="sim-toolbar__label">SIMULAÇÃO REAL DE LEITURA · iPHONE 16 PRO</span>
+            <div class="segmented segmented--compact">
+              <button type="button" class="segmented__btn is-active" data-iphone-zoom="1">Visão 1× (Tela inteira)</button>
+              <button type="button" class="segmented__btn" data-iphone-zoom="1.85">Pinça 1.8× (Leitura de texto)</button>
+            </div>
+          </div>
+
+          <div class="iphone-device">
+            <div class="iphone-device__island" aria-hidden="true"></div>
+            <div class="iphone-device__topbar">
+              <span class="iphone-device__back">‹ WhatsApp</span>
+              <span id="iphone-doc-title" class="iphone-device__filename">Campanha_v1.pdf</span>
+              <span class="iphone-device__page">1 de 1</span>
+            </div>
+            <div id="iphone-scroll-screen" class="iphone-device__screen">
+              <div id="iphone-inner-holder" class="iphone-device__inner">
+                <canvas id="iphone-sim-canvas"></canvas>
+              </div>
+            </div>
+            <div class="iphone-device__homebar" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- 3. Interactive Web Browser Simulator -->
+        <div id="viewport-web" class="viewport-simulator" hidden>
+          <div class="sim-toolbar">
+            <span class="sim-toolbar__label">SIMULAÇÃO DE VISUALIZAÇÃO · DESKTOP WEB</span>
+          </div>
+
+          <div class="web-device">
+            <div class="web-device__chrome">
+              <div class="web-device__dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div id="web-doc-title" class="web-device__address">prancha.local/aprovacao/Campanha_v1.pdf</div>
+              <div class="web-device__spacer"></div>
+            </div>
+            <div class="web-device__screen">
+              <canvas id="web-sim-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: COMPOSITION & FINISH CONTROLS -->
+      <aside class="panel panel--right" aria-label="Configurações da prancha">
+        <div class="panel__scroll">
+          <!-- Section 1: Strategic Presets -->
+          <section class="control-group">
+            <div class="control-group__header">
+              <h3 class="control-group__title">Arranjo Estratégico</h3>
+            </div>
+
+            <div class="preset-grid" role="radiogroup" aria-label="Presets de montagem">
+              <button type="button" class="preset-card is-active" data-preset="iphone">
+                <div class="preset-card__icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect x="6" y="3" width="16" height="22" stroke="currentColor" stroke-width="1.3"/>
+                    <rect x="8.5" y="6" width="11" height="4.5" fill="currentColor" opacity="0.22"/>
+                    <rect x="8.5" y="12" width="5" height="6" fill="currentColor" opacity="0.5"/>
+                    <rect x="14.5" y="12" width="5" height="6" fill="currentColor" opacity="0.5"/>
+                    <rect x="8.5" y="19.5" width="11" height="3" fill="currentColor" opacity="0.22"/>
+                  </svg>
+                </div>
+                <div class="preset-card__body">
+                  <span class="preset-card__name">iPhone · Vertical</span>
+                  <span class="preset-card__desc">Banners largos + pares calibrados para scroll mobile</span>
+                </div>
+              </button>
+
+              <button type="button" class="preset-card" data-preset="web">
+                <div class="preset-card__icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect x="2.5" y="5" width="23" height="18" stroke="currentColor" stroke-width="1.3"/>
+                    <rect x="5" y="7.5" width="10" height="6.5" fill="currentColor" opacity="0.5"/>
+                    <rect x="16.5" y="7.5" width="3" height="6.5" fill="currentColor" opacity="0.25"/>
+                    <rect x="20.5" y="7.5" width="2.5" height="6.5" fill="currentColor" opacity="0.25"/>
+                    <rect x="5" y="15.5" width="5.5" height="5" fill="currentColor" opacity="0.25"/>
+                    <rect x="11.5" y="15.5" width="5.5" height="5" fill="currentColor" opacity="0.25"/>
+                    <rect x="18" y="15.5" width="5" height="5" fill="currentColor" opacity="0.5"/>
+                  </svg>
+                </div>
+                <div class="preset-card__body">
+                  <span class="preset-card__name">Web · Bento Panorama</span>
+                  <span class="preset-card__desc">Linhas justificadas nas margens para monitor</span>
+                </div>
+              </button>
+
+              <button type="button" class="preset-card" data-preset="hybrid">
+                <div class="preset-card__icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect x="4" y="3.5" width="20" height="21" stroke="currentColor" stroke-width="1.3"/>
+                    <line x1="6.5" y1="7" x2="21.5" y2="7" stroke="currentColor" stroke-width="1.1"/>
+                    <rect x="6.5" y="9" width="4.3" height="5.5" fill="currentColor" opacity="0.45"/>
+                    <rect x="11.8" y="9" width="4.3" height="5.5" fill="currentColor" opacity="0.45"/>
+                    <rect x="17.1" y="9" width="4.3" height="5.5" fill="currentColor" opacity="0.45"/>
+                    <line x1="6.5" y1="17" x2="21.5" y2="17" stroke="currentColor" stroke-width="1.1"/>
+                    <rect x="6.5" y="19" width="15" height="3.5" fill="currentColor" opacity="0.28"/>
+                  </svg>
+                </div>
+                <div class="preset-card__body">
+                  <span class="preset-card__name">Setores · Por Formato</span>
+                  <span class="preset-card__desc">Separa Stories, Feeds e Banners com divisórias</span>
+                </div>
+              </button>
+
+              <button type="button" class="preset-card" data-preset="strip">
+                <div class="preset-card__icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect x="7.5" y="2.5" width="13" height="23" stroke="currentColor" stroke-width="1.3"/>
+                    <rect x="10" y="5" width="8" height="5.5" fill="currentColor" opacity="0.45"/>
+                    <rect x="10" y="12" width="8" height="5.5" fill="currentColor" opacity="0.45"/>
+                    <rect x="10" y="19" width="8" height="4" fill="currentColor" opacity="0.25"/>
+                  </svg>
+                </div>
+                <div class="preset-card__body">
+                  <span class="preset-card__name">Tira 1:1 · Foco Total</span>
+                  <span class="preset-card__desc">Coluna única para textos densos sem zoom</span>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- Section 2: Density & Surface -->
+          <section class="control-group">
+            <div class="control-group__header">
+              <h3 class="control-group__title">Escala &amp; Superfície</h3>
+            </div>
+
+            <div class="field-row">
+              <label class="field-label">Densidade do Grid</label>
+              <div class="segmented" role="group" aria-label="Densidade">
+                <button type="button" class="segmented__btn" data-density="spacious">Amplo</button>
+                <button type="button" class="segmented__btn is-active" data-density="balanced">Equilibrado</button>
+                <button type="button" class="segmented__btn" data-density="compact">Compacto</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label class="field-label">Papel de Fundo</label>
+              <div class="swatch-row" role="radiogroup" aria-label="Cor da superfície">
+                <button type="button" class="swatch-btn is-active" data-theme="linen" title="Papel Algodão">
+                  <span class="swatch-btn__chip" style="background:#F5F2EB; border-color:#D2CCC0;"></span>
+                  <span class="swatch-btn__name">Algodão</span>
+                </button>
+                <button type="button" class="swatch-btn" data-theme="white" title="Alva Pura">
+                  <span class="swatch-btn__chip" style="background:#FFFFFF; border-color:#DCDCD6;"></span>
+                  <span class="swatch-btn__name">Alva</span>
+                </button>
+                <button type="button" class="swatch-btn" data-theme="stone" title="Pedra Neutra 18%">
+                  <span class="swatch-btn__chip" style="background:#E3E0D9; border-color:#C2BEB4;"></span>
+                  <span class="swatch-btn__name">Pedra</span>
+                </button>
+                <button type="button" class="swatch-btn" data-theme="charcoal" title="Carvão Noturno">
+                  <span class="swatch-btn__chip" style="background:#151514; border-color:#3A3935;"></span>
+                  <span class="swatch-btn__name">Carvão</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 3: Minimalist Technical Header -->
+          <section class="control-group">
+            <div class="control-group__header">
+              <h3 class="control-group__title">Cabeçalho Técnico</h3>
+              <label class="switch">
+                <input type="checkbox" id="toggle-header" checked />
+                <span class="switch__track"></span>
+              </label>
+            </div>
+
+            <div id="header-fields" class="stack-fields">
+              <div class="input-group">
+                <label for="input-project-title" class="input-label">Projeto / Campanha</label>
+                <input
+                  type="text"
+                  id="input-project-title"
+                  class="text-input"
+                  value="Campanha de Lançamento"
+                  placeholder="Ex: Campanha Inverno 2026"
+                />
+              </div>
+
+              <div class="input-group">
+                <label for="input-project-subtitle" class="input-label">Frente / Observação (opcional)</label>
+                <input
+                  type="text"
+                  id="input-project-subtitle"
+                  class="text-input"
+                  value=""
+                  placeholder="Ex: Desdobramentos Social & Web"
+                />
+              </div>
+
+              <div class="split-inputs">
+                <div class="input-group">
+                  <label for="input-project-version" class="input-label">Rodada</label>
+                  <div class="version-pills">
+                    <button type="button" class="ver-pill is-active" data-ver="v1">v1</button>
+                    <button type="button" class="ver-pill" data-ver="v2">v2</button>
+                    <button type="button" class="ver-pill" data-ver="v3">v3</button>
+                    <button type="button" class="ver-pill" data-ver="Final">Final</button>
+                  </div>
+                  <input type="hidden" id="input-project-version" value="v1" />
+                </div>
+
+                <div class="input-group">
+                  <label for="input-project-date" class="input-label">Data</label>
+                  <input type="date" id="input-project-date" class="text-input text-input--mono" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 4: Shaker Indexing & Finish -->
+          <section class="control-group">
+            <div class="control-group__header">
+              <h3 class="control-group__title">Índices &amp; Acabamento</h3>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <div class="toggle-row__info">
+                  <span class="toggle-row__name">Numeração tabular (01, 02...)</span>
+                  <span class="toggle-row__hint">Referência rápida para pedidos de ajuste</span>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="toggle-indices" checked />
+                  <span class="switch__track"></span>
+                </span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-row__info">
+                  <span class="toggle-row__name">Nome discreto da peça</span>
+                  <span class="toggle-row__hint">Exibe o título editável junto ao número</span>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="toggle-titles" />
+                  <span class="switch__track"></span>
+                </span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-row__info">
+                  <span class="toggle-row__name">Dimensões técnicas (px)</span>
+                  <span class="toggle-row__hint">Ex: 1080×1920 alinhado à direita</span>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="toggle-dimensions" />
+                  <span class="switch__track"></span>
+                </span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-row__info">
+                  <span class="toggle-row__name">Filete de borda (Hairline)</span>
+                  <span class="toggle-row__hint">Delimita peças claras sobre fundo claro</span>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="toggle-borders" checked />
+                  <span class="switch__track"></span>
+                </span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-row__info">
+                  <span class="toggle-row__name">Elevação sutil de contato</span>
+                  <span class="toggle-row__hint">Sombra física suave sob as pranchetas</span>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="toggle-shadows" />
+                  <span class="switch__track"></span>
+                </span>
+              </label>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Mobile / Tablet Responsive Drawer Switcher (active <= 960px) -->
+    <nav class="mobile-tabs" aria-label="Painéis em telas compactas">
+      <button type="button" class="mobile-tabs__btn" data-mobile-pane="left">
+        <span>Pranchetas</span>
+      </button>
+      <button type="button" class="mobile-tabs__btn is-active" data-mobile-pane="stage">
+        <span>Mesa Central</span>
+      </button>
+      <button type="button" class="mobile-tabs__btn" data-mobile-pane="right">
+        <span>Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

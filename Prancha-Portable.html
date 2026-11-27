@@ -1,0 +1,5291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F8F6F1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PRANCHA" />
+  <title>PRANCHA — Mesa de Montagem para Aprovação de Design</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+/* ==========================================================================
+   PRANCHA — Sistema Visual Shaker ("A beleza repousa na utilidade")
+   Zero ornamento supérfluo · Encaixes precisos de 1px · Materiais honestos
+   ========================================================================== */
+
+:root {
+  /* Shaker Natural Surfaces */
+  --bg-panel: #F8F6F1;
+  --bg-panel-elevated: #FCFBF8;
+  --bg-well: #EFECE4;
+  --bg-stage: #E7E3D9;
+  --bg-hover: #EAE6DC;
+
+  /* Joinery & Hairlines */
+  --border-hairline: #DCD7CB;
+  --border-strong: #C5BFB1;
+
+  /* Ink & Typography */
+  --ink-primary: #1C1B18;
+  --ink-secondary: #5C574F;
+  --ink-muted: #8A8479;
+  --ink-on-accent: #FCFBF8;
+
+  /* Functional Mineral Pigments */
+  --clay: #B54426;
+  --clay-hover: #9C381D;
+  --clay-soft: rgba(181, 68, 38, 0.10);
+  --pine: #244235;
+
+  /* Fonts */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace;
+
+  /* Radii — Crisp cabinetmaking chamfers (2px - 6px, never bubbly pills) */
+  --r-xs: 3px;
+  --r-sm: 5px;
+  --r-md: 7px;
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-panel);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* ==========================================================================
+   APP SHELL & TOP SHAKER PEG RAIL
+   ========================================================================== */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+}
+
+.top-rail {
+  height: 54px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: var(--bg-panel-elevated);
+  border-bottom: 1px solid var(--border-hairline);
+  z-index: 30;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 220px;
+}
+
+.brand__mark {
+  width: 26px;
+  height: 26px;
+  border: 1.25px solid var(--ink-primary);
+  border-radius: var(--r-xs);
+  display: grid;
+  place-items: center;
+  background: var(--bg-panel);
+}
+
+.brand__peg {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--clay);
+}
+
+.brand__text {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.brand__name {
+  font-weight: 600;
+  font-size: 13.5px;
+  letter-spacing: 0.09em;
+}
+
+.brand__tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+/* Center View Mode Switcher */
+.view-switcher {
+  display: inline-flex;
+  background: var(--bg-well);
+  padding: 3px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-hairline);
+  gap: 2px;
+}
+
+.view-switcher__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  padding: 5px 11px;
+  border-radius: var(--r-xs);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.view-switcher__btn:hover {
+  color: var(--ink-primary);
+}
+
+.view-switcher__btn.is-active {
+  background: var(--bg-panel-elevated);
+  color: var(--ink-primary);
+  box-shadow: 0 1px 2px rgba(28, 27, 24, 0.07);
+}
+
+/* Top Right Actions */
+.top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 220px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: var(--r-sm);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn--large {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 13px;
+}
+
+.btn--secondary {
+  background: var(--bg-panel-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.btn--secondary:hover {
+  background: var(--bg-hover);
+  border-color: var(--ink-secondary);
+}
+
+.btn--primary {
+  background: var(--clay);
+  border: 1px solid var(--clay);
+  color: var(--ink-on-accent);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--clay-hover);
+  border-color: var(--clay-hover);
+}
+
+.btn--primary:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.kbd-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--bg-well);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-muted);
+}
+
+/* Export Popover */
+.export-menu-wrap {
+  position: relative;
+}
+
+.export-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 344px;
+  background: var(--bg-panel-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  box-shadow: 0 16px 40px rgba(24, 22, 18, 0.14);
+  padding: 10px;
+  z-index: 100;
+}
+
+.export-popover__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 9px;
+  border-bottom: 1px solid var(--border-hairline);
+  margin-bottom: 8px;
+}
+
+.export-popover__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.export-popover__dims {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-secondary);
+}
+
+.export-option {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  padding: 9px 10px;
+  cursor: pointer;
+  display: block;
+  margin-bottom: 4px;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.export-option:hover {
+  background: var(--bg-well);
+  border-color: var(--border-hairline);
+}
+
+.export-option--featured {
+  background: var(--clay-soft);
+  border-color: rgba(181, 68, 38, 0.24);
+}
+
+.export-option--featured:hover {
+  background: rgba(181, 68, 38, 0.15);
+  border-color: var(--clay);
+}
+
+.export-option__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+
+.export-option__title {
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--ink-primary);
+}
+
+.export-option__badge {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--clay);
+  background: var(--bg-panel-elevated);
+  border: 1px solid rgba(181, 68, 38, 0.3);
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+}
+
+.export-option__meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+}
+
+.export-option__desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+}
+
+.export-popover__divider {
+  height: 1px;
+  background: var(--border-hairline);
+  margin: 6px 2px;
+}
+
+/* ==========================================================================
+   MAIN 3-COLUMN WORKBENCH
+   ========================================================================== */
+
+.workbench {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 292px 1fr 312px;
+}
+
+.panel {
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel--left {
+  border-right: 1px solid var(--border-hairline);
+}
+
+.panel--right {
+  border-left: 1px solid var(--border-hairline);
+}
+
+.panel__scroll {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px 11px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.panel__title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel__title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-secondary);
+}
+
+.count-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  background: var(--bg-well);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-primary);
+}
+
+.text-btn {
+  border: none;
+  background: none;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.text-btn:hover {
+  color: var(--clay);
+}
+
+/* Sort Bar */
+.sort-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-panel-elevated);
+}
+
+.sort-bar__label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   LEFT ARTBOARD TRAY & CAROUSEL PINS
+   ========================================================================== */
+
+.artboard-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px 16px;
+}
+
+.tray-empty {
+  padding: 28px 12px;
+  text-align: center;
+}
+
+.tray-empty__text {
+  margin: 0 0 6px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.tray-empty__hint {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.artboard-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: var(--bg-panel-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-sm);
+  transition: border-color 0.14s ease, transform 0.14s ease, background 0.14s ease;
+}
+
+.artboard-card:hover {
+  border-color: var(--border-strong);
+}
+
+.artboard-card.is-dragging {
+  opacity: 0.45;
+}
+
+.artboard-card.is-drop-target {
+  border-color: var(--clay);
+  box-shadow: 0 0 0 1px var(--clay);
+}
+
+.artboard-card__drag {
+  cursor: grab;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  padding: 4px 2px;
+}
+
+.artboard-card__drag:active {
+  cursor: grabbing;
+}
+
+.artboard-card__thumb-well {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  background: var(--bg-well);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-xs);
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  overflow: hidden;
+}
+
+.artboard-card__thumb {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.artboard-card__meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.artboard-card__top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.artboard-card__idx {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--clay);
+  flex-shrink: 0;
+}
+
+.artboard-card__title-input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-primary);
+  padding: 1px 3px;
+  border-radius: var(--r-xs);
+  text-overflow: ellipsis;
+}
+
+.artboard-card__title-input:hover {
+  border-color: var(--border-hairline);
+  background: var(--bg-panel);
+}
+
+.artboard-card__title-input:focus {
+  outline: none;
+  border-color: var(--clay);
+  background: #fff;
+}
+
+.artboard-card__spec {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.artboard-card__remove {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  opacity: 0.65;
+}
+
+.artboard-card__remove:hover {
+  opacity: 1;
+  background: var(--bg-well);
+  color: var(--clay);
+}
+
+/* Carousel Joiner Connector between adjacent cards */
+.carousel-join {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  position: relative;
+}
+
+.carousel-join::before {
+  content: '';
+  position: absolute;
+  left: 24px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-hairline);
+}
+
+.carousel-join.is-linked::before {
+  width: 2px;
+  background: var(--clay);
+}
+
+.carousel-join__btn {
+  position: relative;
+  z-index: 1;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-panel);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.carousel-join__btn:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.carousel-join.is-linked .carousel-join__btn {
+  background: var(--clay-soft);
+  border-color: rgba(181, 68, 38, 0.45);
+  color: var(--clay);
+  font-weight: 600;
+}
+
+.tray-footer {
+  padding: 9px 14px;
+  border-top: 1px solid var(--border-hairline);
+  background: var(--bg-panel-elevated);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.tray-footer__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--clay);
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   CENTER STAGE: DRAFTING TABLE, CANVAS & DEVICE SIMULATORS
+   ========================================================================== */
+
+.stage {
+  position: relative;
+  background-color: var(--bg-stage);
+  background-image: radial-gradient(rgba(28, 27, 24, 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Empty State Drafting Table */
+.empty-table {
+  padding: 32px;
+  width: 100%;
+  max-width: 610px;
+}
+
+.empty-table__card {
+  position: relative;
+  background: var(--bg-panel-elevated);
+  border: 1px solid var(--border-strong);
+  padding: 44px 42px 38px;
+  text-align: center;
+  box-shadow: 0 12px 34px rgba(28, 27, 24, 0.06);
+}
+
+.corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--clay);
+  border-style: solid;
+}
+.corner--tl { top: 10px; left: 10px; border-width: 1.5px 0 0 1.5px; }
+.corner--tr { top: 10px; right: 10px; border-width: 1.5px 1.5px 0 0; }
+.corner--bl { bottom: 10px; left: 10px; border-width: 0 0 1.5px 1.5px; }
+.corner--br { bottom: 10px; right: 10px; border-width: 0 1.5px 1.5px 0; }
+
+.empty-table__icon {
+  color: var(--ink-primary);
+  margin-bottom: 14px;
+}
+
+.empty-table__headline {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 35px;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  margin: 0 0 12px;
+  color: var(--ink-primary);
+}
+
+.empty-table__body {
+  margin: 0 auto 26px;
+  max-width: 460px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.empty-table__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.empty-table__specs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+/* Free Canvas Viewport */
+.viewport-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.viewport-canvas.is-panning {
+  cursor: grabbing;
+}
+
+.canvas-transform-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+#board-canvas {
+  display: block;
+  box-shadow: 0 16px 48px rgba(24, 22, 18, 0.14), 0 0 0 1px rgba(28, 27, 24, 0.08);
+}
+
+/* Floating Canvas HUD */
+.canvas-hud {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  background: var(--bg-panel-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  box-shadow: 0 6px 20px rgba(24, 22, 18, 0.10);
+  z-index: 15;
+}
+
+.hud-btn,
+.hud-readout,
+.hud-text-btn {
+  border: none;
+  background: transparent;
+  height: 24px;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  color: var(--ink-primary);
+  font-size: 12px;
+}
+
+.hud-btn {
+  width: 24px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.hud-readout {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  min-width: 48px;
+}
+
+.hud-text-btn {
+  padding: 0 7px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.hud-btn:hover,
+.hud-readout:hover,
+.hud-text-btn:hover {
+  background: var(--bg-well);
+  color: var(--ink-primary);
+}
+
+.hud-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--border-hairline);
+  margin: 0 3px;
+}
+
+.hud-dims {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  padding: 0 4px;
+}
+
+/* Device Simulators (iPhone 16 Pro & Web Browser) */
+.viewport-simulator {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 24px 24px;
+  gap: 14px;
+}
+
+.sim-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg-panel-elevated);
+  border: 1px solid var(--border-hairline);
+  padding: 5px 12px;
+  border-radius: var(--r-sm);
+}
+
+.sim-toolbar__label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ink-secondary);
+}
+
+/* iPhone 16 Pro Frame */
+.iphone-device {
+  width: 382px;
+  height: min(760px, calc(100vh - 148px));
+  background: #1B1A18;
+  border-radius: 46px;
+  padding: 11px;
+  box-shadow: 0 24px 60px rgba(24, 22, 18, 0.24), inset 0 0 0 1.5px #3D3B37;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.iphone-device__island {
+  width: 96px;
+  height: 24px;
+  background: #0D0D0C;
+  border-radius: 14px;
+  margin: 6px auto 6px;
+  flex-shrink: 0;
+}
+
+.iphone-device__topbar {
+  height: 34px;
+  background: #F6F5F2;
+  border-top-left-radius: 26px;
+  border-top-right-radius: 26px;
+  border-bottom: 1px solid #DFDDD6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+
+.iphone-device__back {
+  color: var(--clay);
+  font-weight: 500;
+}
+
+.iphone-device__filename {
+  font-weight: 600;
+  color: var(--ink-primary);
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iphone-device__page {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+}
+
+.iphone-device__screen {
+  flex: 1;
+  background: #DCD9D0;
+  overflow: auto;
+  border-bottom-left-radius: 34px;
+  border-bottom-right-radius: 34px;
+  padding: 8px;
+}
+
+.iphone-device__inner {
+  width: 100%;
+  transition: width 0.2s var(--ease-out);
+}
+
+#iphone-sim-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.iphone-device__homebar {
+  position: absolute;
+  bottom: 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 118px;
+  height: 4px;
+  border-radius: 3px;
+  background: rgba(28, 27, 24, 0.32);
+  pointer-events: none;
+}
+
+/* Web Browser Frame */
+.web-device {
+  width: min(960px, 94%);
+  height: min(720px, calc(100vh - 140px));
+  background: var(--bg-panel-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  box-shadow: 0 20px 52px rgba(24, 22, 18, 0.16);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.web-device__chrome {
+  height: 36px;
+  background: var(--bg-well);
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  flex-shrink: 0;
+}
+
+.web-device__dots {
+  display: flex;
+  gap: 6px;
+}
+
+.web-device__dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-panel);
+}
+
+.web-device__address {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  background: var(--bg-panel-elevated);
+  border: 1px solid var(--border-hairline);
+  padding: 2px 18px;
+  border-radius: var(--r-xs);
+}
+
+.web-device__spacer {
+  width: 42px;
+}
+
+.web-device__screen {
+  flex: 1;
+  overflow-y: auto;
+  background: #DDD9D0;
+  padding: 20px;
+}
+
+#web-sim-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  box-shadow: 0 4px 18px rgba(24, 22, 18, 0.10);
+}
+
+/* ==========================================================================
+   RIGHT INSPECTOR CONTROLS
+   ========================================================================== */
+
+.control-group {
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.control-group__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 11px;
+}
+
+.control-group__title {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-secondary);
+}
+
+/* Preset Cards */
+.preset-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.preset-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  background: var(--bg-panel-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.preset-card:hover {
+  border-color: var(--border-strong);
+}
+
+.preset-card.is-active {
+  border-color: var(--clay);
+  background: var(--clay-soft);
+}
+
+.preset-card__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-xs);
+  background: var(--bg-well);
+  display: grid;
+  place-items: center;
+  color: var(--ink-secondary);
+  flex-shrink: 0;
+}
+
+.preset-card.is-active .preset-card__icon {
+  background: var(--bg-panel-elevated);
+  color: var(--clay);
+}
+
+.preset-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.preset-card__name {
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--ink-primary);
+}
+
+.preset-card__desc {
+  font-size: 11px;
+  color: var(--ink-secondary);
+  line-height: 1.3;
+}
+
+/* Segmented Controls */
+.field-row {
+  margin-bottom: 12px;
+}
+
+.field-row:last-child {
+  margin-bottom: 0;
+}
+
+.field-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  margin-bottom: 6px;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--bg-well);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-sm);
+  padding: 2px;
+  gap: 2px;
+}
+
+.segmented--compact {
+  display: inline-flex;
+}
+
+.segmented__btn {
+  border: none;
+  background: transparent;
+  padding: 5px 8px;
+  border-radius: var(--r-xs);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.segmented__btn:hover {
+  color: var(--ink-primary);
+}
+
+.segmented__btn.is-active {
+  background: var(--bg-panel-elevated);
+  color: var(--ink-primary);
+  box-shadow: 0 1px 2px rgba(24, 22, 18, 0.08);
+}
+
+/* Paper Surface Swatches */
+.swatch-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.swatch-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 4px;
+  background: var(--bg-panel-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.swatch-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.swatch-btn.is-active {
+  border-color: var(--clay);
+  background: var(--clay-soft);
+}
+
+.swatch-btn__chip {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid;
+}
+
+.swatch-btn__name {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.swatch-btn.is-active .swatch-btn__name {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+/* Form Inputs */
+.stack-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stack-fields.is-disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.input-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.text-input {
+  height: 32px;
+  padding: 0 9px;
+  background: var(--bg-panel-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-xs);
+  font-size: 12px;
+  color: var(--ink-primary);
+}
+
+.text-input--mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.text-input:focus {
+  outline: none;
+  border-color: var(--clay);
+  background: #fff;
+}
+
+.split-inputs {
+  display: grid;
+  grid-template-columns: 1fr 118px;
+  gap: 8px;
+  align-items: end;
+}
+
+.version-pills {
+  display: flex;
+  gap: 4px;
+}
+
+.ver-pill {
+  flex: 1;
+  height: 32px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-panel-elevated);
+  border-radius: var(--r-xs);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.ver-pill.is-active {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: var(--bg-panel-elevated);
+}
+
+/* Tactile Switches */
+.toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.toggle-row__info {
+  display: flex;
+  flex-direction: column;
+}
+
+.toggle-row__name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.toggle-row__hint {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 34px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch__track {
+  position: absolute;
+  inset: 0;
+  background: var(--border-strong);
+  border-radius: 10px;
+  transition: background 0.16s ease;
+  cursor: pointer;
+}
+
+.switch__track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--bg-panel-elevated);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: transform 0.16s var(--ease-out);
+}
+
+.switch input:checked + .switch__track {
+  background: var(--clay);
+}
+
+.switch input:checked + .switch__track::after {
+  transform: translateX(15px);
+}
+
+/* ==========================================================================
+   GLOBAL DRAG OVERLAY & TOASTS
+   ========================================================================== */
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(248, 246, 241, 0.92);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: none;
+  place-items: center;
+  padding: 28px;
+}
+
+.drop-overlay.is-visible {
+  display: grid;
+}
+
+.drop-overlay__frame {
+  width: min(560px, 90vw);
+  padding: 52px 32px;
+  border: 1.5px solid var(--clay);
+  background: var(--bg-panel-elevated);
+  text-align: center;
+}
+
+.drop-overlay__peg {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--clay);
+  margin-bottom: 12px;
+}
+
+.drop-overlay__title {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  margin: 0 0 6px;
+}
+
+.drop-overlay__sub {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 250;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--ink-primary);
+  color: var(--bg-panel-elevated);
+  padding: 9px 14px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: toast-in 0.2s var(--ease-out);
+}
+
+.toast__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--clay);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Custom Subtle Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(92, 87, 79, 0.24);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(92, 87, 79, 0.42);
+}
+
+/* ==========================================================================
+   MULTI-DEVICE RESPONSIVE ADAPTATION (iPad, iPhone & Compact Screens)
+   ========================================================================== */
+
+.mobile-tabs {
+  display: none;
+}
+
+@media (max-width: 1120px) {
+  .workbench {
+    grid-template-columns: 252px 1fr 278px;
+  }
+  .brand__tag,
+  .kbd-hint {
+    display: none;
+  }
+  .brand,
+  .top-actions {
+    min-width: auto;
+  }
+}
+
+@media (max-width: 960px) {
+  .app-shell {
+    height: 100dvh;
+  }
+
+  .top-rail {
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .view-switcher__btn span {
+    display: none;
+  }
+
+  .btn span {
+    font-size: 12px;
+  }
+
+  .workbench {
+    grid-template-columns: 1fr;
+    position: relative;
+  }
+
+  .panel--left,
+  .panel--right,
+  .stage {
+    grid-column: 1;
+    grid-row: 1;
+    border: none;
+  }
+
+  .workbench:not([data-mobile-active]) .panel--left,
+  .workbench:not([data-mobile-active]) .panel--right,
+  .workbench[data-mobile-active="stage"] .panel--left,
+  .workbench[data-mobile-active="stage"] .panel--right {
+    display: none;
+  }
+
+  .workbench[data-mobile-active="left"] .stage,
+  .workbench[data-mobile-active="left"] .panel--right {
+    display: none;
+  }
+
+  .workbench[data-mobile-active="right"] .stage,
+  .workbench[data-mobile-active="right"] .panel--left {
+    display: none;
+  }
+
+  .mobile-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    height: calc(48px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--bg-panel-elevated);
+    border-top: 1px solid var(--border-hairline);
+    flex-shrink: 0;
+    z-index: 35;
+  }
+
+  .mobile-tabs__btn {
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .mobile-tabs__btn.is-active {
+    color: var(--clay);
+    font-weight: 600;
+  }
+
+  .mobile-tabs__btn.is-active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 24%;
+    right: 24%;
+    height: 2px;
+    background: var(--clay);
+  }
+
+  .empty-table {
+    padding: 16px;
+  }
+
+  .empty-table__card {
+    padding: 28px 20px;
+  }
+
+  .empty-table__headline {
+    font-size: 27px;
+  }
+
+  .export-popover {
+    width: min(332px, calc(100vw - 20px));
+  }
+}
+
+</style>
+</head>
+<body>
+  <!-- Global Drag Overlay -->
+  <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
+    <div class="drop-overlay__frame">
+      <span class="drop-overlay__peg"></span>
+      <p class="drop-overlay__title">Solte as pranchetas na mesa</p>
+      <p class="drop-overlay__sub">Agrupamento estratégico imediato · PNG, JPG, WebP, SVG</p>
+    </div>
+  </div>
+
+  <!-- Hidden File Input -->
+  <input
+    id="file-input"
+    type="file"
+    accept="image/png,image/jpeg,image/webp,image/svg+xml,image/avif,image/gif"
+    multiple
+    hidden
+  />
+
+  <div class="app-shell">
+    <!-- TOP SHAKER PEG RAIL -->
+    <header class="top-rail">
+      <div class="brand">
+        <div class="brand__mark" aria-hidden="true">
+          <span class="brand__peg"></span>
+        </div>
+        <div class="brand__text">
+          <span class="brand__name">PRANCHA</span>
+          <span class="brand__tag">OFICINA DE APROVAÇÃO</span>
+        </div>
+      </div>
+
+      <!-- Center Viewport Mode Switcher -->
+      <nav class="view-switcher" aria-label="Modo de visualização">
+        <button type="button" class="view-switcher__btn is-active" data-view-mode="canvas">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1.5" y="2.5" width="13" height="11" stroke="currentColor" stroke-width="1.3"/>
+            <line x1="1.5" y1="6" x2="14.5" y2="6" stroke="currentColor" stroke-width="1.2"/>
+          </svg>
+          <span>Prancha Livre</span>
+        </button>
+        <button type="button" class="view-switcher__btn" data-view-mode="iphone">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="4.2" y="1.3" width="7.6" height="13.4" rx="1.6" stroke="currentColor" stroke-width="1.3"/>
+            <line x1="6.8" y1="3.1" x2="9.2" y2="3.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span>Simular iPhone</span>
+        </button>
+        <button type="button" class="view-switcher__btn" data-view-mode="web">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1.3" y="2.3" width="13.4" height="10" rx="1.2" stroke="currentColor" stroke-width="1.3"/>
+            <line x1="5.5" y1="14.2" x2="10.5" y2="14.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span>Simular Web</span>
+        </button>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="top-actions">
+        <button type="button" id="btn-add-files" class="btn btn--secondary" title="Adicionar pranchetas ou colar com Cmd+V">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2.5V13.5M2.5 8H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span>Adicionar Peças</span>
+          <kbd class="kbd-hint">⌘V</kbd>
+        </button>
+
+        <div class="export-menu-wrap">
+          <button type="button" id="btn-export-trigger" class="btn btn--primary" disabled>
+            <span>Exportar Prancha</span>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 2.2V10.8M8 10.8L4.6 7.4M8 10.8L11.4 7.4M2.5 13.4H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <!-- Export Popover -->
+          <div id="export-popover" class="export-popover" hidden>
+            <div class="export-popover__header">
+              <span class="export-popover__eyebrow">SAÍDA DE ARQUIVO ÚNICO</span>
+              <span id="export-spec-summary" class="export-popover__dims">1600 × 3200 px</span>
+            </div>
+
+            <button type="button" class="export-option export-option--featured" data-export-kind="pdf">
+              <div class="export-option__top">
+                <span class="export-option__title">PDF Único · Alta Definição</span>
+                <span class="export-option__badge">Recomendado</span>
+              </div>
+              <p class="export-option__desc">
+                Tipografia e linhas vetoriais + artes em resolução nativa. Ideal para WhatsApp e iPhone (zoom infinito sem compressão).
+              </p>
+            </button>
+
+            <button type="button" class="export-option" data-export-kind="png-2x">
+              <div class="export-option__top">
+                <span class="export-option__title">PNG Master · Retina 2×</span>
+                <span class="export-option__meta">Sem perdas</span>
+              </div>
+              <p class="export-option__desc">
+                Imagem única de altíssima nitidez para abertura direta no navegador, Slack, Notion ou E-mail.
+              </p>
+            </button>
+
+            <button type="button" class="export-option" data-export-kind="jpg-whatsapp">
+              <div class="export-option__top">
+                <span class="export-option__title">JPG Calibrado · Mobile HD</span>
+                <span class="export-option__meta">≤ 4096 px</span>
+              </div>
+              <p class="export-option__desc">
+                Dimensionado no teto exato de mídia mobile para envio rápido como imagem sem recompressão agressiva.
+              </p>
+            </button>
+
+            <div class="export-popover__divider"></div>
+
+            <button type="button" class="export-option export-option--dual" data-export-kind="dual-pack">
+              <div class="export-option__top">
+                <span class="export-option__title">Kit Duplo (PDF iPhone + PNG Web)</span>
+                <span class="export-option__meta">2 arquivos</span>
+              </div>
+              <p class="export-option__desc">
+                Gera de uma só vez a prancha vertical em PDF para celular e o panorama Bento em PNG para desktop.
+              </p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN SHAKER WORKBENCH -->
+    <main class="workbench">
+      <!-- LEFT DRAWER: ARTBOARDS TRAY -->
+      <aside class="panel panel--left" aria-label="Lista de pranchetas">
+        <div class="panel__header">
+          <div class="panel__title-group">
+            <h2 class="panel__title">Pranchetas</h2>
+            <span id="piece-count-badge" class="count-pill">00</span>
+          </div>
+          <button type="button" id="btn-clear-all" class="text-btn" hidden>Limpar</button>
+        </div>
+
+        <!-- Ordering Bar -->
+        <div id="sort-bar" class="sort-bar" hidden>
+          <span class="sort-bar__label">Ordem</span>
+          <div class="segmented segmented--compact" role="group" aria-label="Ordenação das peças">
+            <button type="button" class="segmented__btn is-active" data-sort="strategic" title="Agrupa formatos de forma inteligente">Estratégica</button>
+            <button type="button" class="segmented__btn" data-sort="manual" title="Segue exatamente a ordem da lista abaixo">Manual</button>
+            <button type="button" class="segmented__btn" data-sort="name" title="Ordem alfanumérica pelo nome do arquivo">A–Z</button>
+          </div>
+        </div>
+
+        <div id="artboard-list" class="artboard-list">
+          <div class="tray-empty">
+            <p class="tray-empty__text">Nenhuma peça na mesa.</p>
+            <p class="tray-empty__hint">Suba os arquivos exportados do Figma, Illustrator ou Photoshop para iniciar a montagem.</p>
+          </div>
+        </div>
+
+        <div id="tray-footer-tip" class="tray-footer" hidden>
+          <span class="tray-footer__dot"></span>
+          <span>Use o pino <strong>Unir carrossel</strong> entre peças vizinhas para mantê-las lado a lado.</span>
+        </div>
+      </aside>
+
+      <!-- CENTER STAGE: DRAFTING TABLE & SIMULATORS -->
+      <section class="stage" id="stage-container" aria-label="Mesa de visualização">
+        <!-- Empty State Drafting Table -->
+        <div id="empty-state" class="empty-table">
+          <div class="empty-table__card" id="dropzone-card">
+            <span class="corner corner--tl"></span>
+            <span class="corner corner--tr"></span>
+            <span class="corner corner--bl"></span>
+            <span class="corner corner--br"></span>
+
+            <div class="empty-table__icon" aria-hidden="true">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <rect x="5" y="7" width="34" height="30" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="5" y1="14" x2="39" y2="14" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="10" y="19" width="10" height="13" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="23" y="19" width="11" height="6" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="23" y="27" width="5" height="5" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="30" y="27" width="4" height="5" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+            </div>
+
+            <h1 class="empty-table__headline">Uma única prancha, pronta para aprovação.</h1>
+            <p class="empty-table__body">
+              Arraste todas as pranchetas da campanha de uma só vez. O motor organiza formatos mistos
+              (Stories, Feeds, Carrosséis e Banners) com alinhamento exato para leitura fluida no <strong>iPhone</strong> e na <strong>Web</strong>.
+            </p>
+
+            <div class="empty-table__actions">
+              <button type="button" id="btn-empty-upload" class="btn btn--primary btn--large">
+                Selecionar Pranchetas
+              </button>
+              <button type="button" id="btn-load-sample" class="btn btn--secondary btn--large">
+                Testar com Campanha Exemplo (8 peças)
+              </button>
+            </div>
+
+            <div class="empty-table__specs">
+              <span>PNG · JPG · WebP · SVG</span>
+              <span>·</span>
+              <span>Colar direto com ⌘V</span>
+              <span>·</span>
+              <span>100% Local &amp; Privado</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. Free Canvas Viewport -->
+        <div id="viewport-canvas" class="viewport-canvas" hidden>
+          <div id="canvas-transform-layer" class="canvas-transform-layer">
+            <canvas id="board-canvas"></canvas>
+          </div>
+
+          <!-- Floating Precision Zoom HUD -->
+          <div class="canvas-hud">
+            <button type="button" id="btn-zoom-out" class="hud-btn" title="Diminuir zoom (−)">−</button>
+            <button type="button" id="btn-zoom-fit" class="hud-readout" title="Ajustar prancha à tela (0)">100%</button>
+            <button type="button" id="btn-zoom-in" class="hud-btn" title="Aumentar zoom (+)">+</button>
+            <span class="hud-sep"></span>
+            <button type="button" id="btn-fit-screen" class="hud-text-btn">Ajustar</button>
+            <span class="hud-sep"></span>
+            <span id="hud-dimensions" class="hud-dims">1600 × 2400 px</span>
+          </div>
+        </div>
+
+        <!-- 2. Interactive iPhone 16 Pro Simulator -->
+        <div id="viewport-iphone" class="viewport-simulator" hidden>
+          <div class="sim-toolbar">
+            <span class="sim-toolbar__label">SIMULAÇÃO REAL DE LEITURA · iPHONE 16 PRO</span>
+            <div class="segmented segmented--compact">
+              <button type="button" class="segmented__btn is-active" data-iphone-zoom="1">Visão 1× (Tela inteira)</button>
+              <button type="button" class="segmented__btn" data-iphone-zoom="1.85">Pinça 1.8× (Leitura de texto)</button>
+            </div>
+          </div>
+
+          <div class="iphone-device">
+            <div class="iphone-device__island" aria-hidden="true"></div>
+            <div class="iphone-device__topbar">
+              <span class="iphone-device__back">‹ WhatsApp</span>
+              <span id="iphone-doc-title" class="iphone-device__filename">Campanha_v1.pdf</span>
+              <span class="iphone-device__page">1 de 1</span>
+            </div>
+            <div id="iphone-scroll-screen" class="iphone-device__screen">
+              <div id="iphone-inner-holder" class="iphone-device__inner">
+                <canvas id="iphone-sim-canvas"></canvas>
+              </div>
+            </div>
+            <div class="iphone-device__homebar" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- 3. Interactive Web Browser Simulator -->
+        <div id="viewport-web" class="viewport-simulator" hidden>
+          <div class="sim-toolbar">
+            <span class="sim-toolbar__label">SIMULAÇÃO DE VISUALIZAÇÃO · DESKTOP WEB</span>
+          </div>
+
+          <div class="web-device">
+            <div class="web-device__chrome">
+              <div class="web-device__dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div id="web-doc-title" class="web-device__address">prancha.local/aprovacao/Campanha_v1.pdf</div>
+              <div class="web-device__spacer"></div>
+            </div>
+            <div class="web-device__screen">
+              <canvas id="web-sim-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: COMPOSITION & FINISH CONTROLS -->
+      <aside class="panel panel--right" aria-label="Configurações da prancha">
+        <div class="panel__scroll">
+          <!-- Section 1: Strategic Presets -->
+          <section class="control-group">
+            <div class="control-group__header">
+              <h3 class="control-group__title">Arranjo Estratégico</h3>
+            </div>
+
+            <div class="preset-grid" role="radiogroup" aria-label="Presets de montagem">
+              <button type="button" class="preset-card is-active" data-preset="iphone">
+                <div class="preset-card__icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect x="6" y="3" width="16" height="22" stroke="currentColor" stroke-width="1.3"/>
+                    <rect x="8.5" y="6" width="11" height="4.5" fill="currentColor" opacity="0.22"/>
+                    <rect x="8.5" y="12" width="5" height="6" fill="currentColor" opacity="0.5"/>
+                    <rect x="14.5" y="12" width="5" height="6" fill="currentColor" opacity="0.5"/>
+                    <rect x="8.5" y="19.5" width="11" height="3" fill="currentColor" opacity="0.22"/>
+                  </svg>
+                </div>
+                <div class="preset-card__body">
+                  <span class="preset-card__name">iPhone · Vertical</span>
+                  <span class="preset-card__desc">Banners largos + pares calibrados para scroll mobile</span>
+                </div>
+              </button>
+
+              <button type="button" class="preset-card" data-preset="web">
+                <div class="preset-card__icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect x="2.5" y="5" width="23" height="18" stroke="currentColor" stroke-width="1.3"/>
+                    <rect x="5" y="7.5" width="10" height="6.5" fill="currentColor" opacity="0.5"/>
+                    <rect x="16.5" y="7.5" width="3" height="6.5" fill="currentColor" opacity="0.25"/>
+                    <rect x="20.5" y="7.5" width="2.5" height="6.5" fill="currentColor" opacity="0.25"/>
+                    <rect x="5" y="15.5" width="5.5" height="5" fill="currentColor" opacity="0.25"/>
+                    <rect x="11.5" y="15.5" width="5.5" height="5" fill="currentColor" opacity="0.25"/>
+                    <rect x="18" y="15.5" width="5" height="5" fill="currentColor" opacity="0.5"/>
+                  </svg>
+                </div>
+                <div class="preset-card__body">
+                  <span class="preset-card__name">Web · Bento Panorama</span>
+                  <span class="preset-card__desc">Linhas justificadas nas margens para monitor</span>
+                </div>
+              </button>
+
+              <button type="button" class="preset-card" data-preset="hybrid">
+                <div class="preset-card__icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect x="4" y="3.5" width="20" height="21" stroke="currentColor" stroke-width="1.3"/>
+                    <line x1="6.5" y1="7" x2="21.5" y2="7" stroke="currentColor" stroke-width="1.1"/>
+                    <rect x="6.5" y="9" width="4.3" height="5.5" fill="currentColor" opacity="0.45"/>
+                    <rect x="11.8" y="9" width="4.3" height="5.5" fill="currentColor" opacity="0.45"/>
+                    <rect x="17.1" y="9" width="4.3" height="5.5" fill="currentColor" opacity="0.45"/>
+                    <line x1="6.5" y1="17" x2="21.5" y2="17" stroke="currentColor" stroke-width="1.1"/>
+                    <rect x="6.5" y="19" width="15" height="3.5" fill="currentColor" opacity="0.28"/>
+                  </svg>
+                </div>
+                <div class="preset-card__body">
+                  <span class="preset-card__name">Setores · Por Formato</span>
+                  <span class="preset-card__desc">Separa Stories, Feeds e Banners com divisórias</span>
+                </div>
+              </button>
+
+              <button type="button" class="preset-card" data-preset="strip">
+                <div class="preset-card__icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect x="7.5" y="2.5" width="13" height="23" stroke="currentColor" stroke-width="1.3"/>
+                    <rect x="10" y="5" width="8" height="5.5" fill="currentColor" opacity="0.45"/>
+                    <rect x="10" y="12" width="8" height="5.5" fill="currentColor" opacity="0.45"/>
+                    <rect x="10" y="19" width="8" height="4" fill="currentColor" opacity="0.25"/>
+                  </svg>
+                </div>
+                <div class="preset-card__body">
+                  <span class="preset-card__name">Tira 1:1 · Foco Total</span>
+                  <span class="preset-card__desc">Coluna única para textos densos sem zoom</span>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- Section 2: Density & Surface -->
+          <section class="control-group">
+            <div class="control-group__header">
+              <h3 class="control-group__title">Escala &amp; Superfície</h3>
+            </div>
+
+            <div class="field-row">
+              <label class="field-label">Densidade do Grid</label>
+              <div class="segmented" role="group" aria-label="Densidade">
+                <button type="button" class="segmented__btn" data-density="spacious">Amplo</button>
+                <button type="button" class="segmented__btn is-active" data-density="balanced">Equilibrado</button>
+                <button type="button" class="segmented__btn" data-density="compact">Compacto</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label class="field-label">Papel de Fundo</label>
+              <div class="swatch-row" role="radiogroup" aria-label="Cor da superfície">
+                <button type="button" class="swatch-btn is-active" data-theme="linen" title="Papel Algodão">
+                  <span class="swatch-btn__chip" style="background:#F5F2EB; border-color:#D2CCC0;"></span>
+                  <span class="swatch-btn__name">Algodão</span>
+                </button>
+                <button type="button" class="swatch-btn" data-theme="white" title="Alva Pura">
+                  <span class="swatch-btn__chip" style="background:#FFFFFF; border-color:#DCDCD6;"></span>
+                  <span class="swatch-btn__name">Alva</span>
+                </button>
+                <button type="button" class="swatch-btn" data-theme="stone" title="Pedra Neutra 18%">
+                  <span class="swatch-btn__chip" style="background:#E3E0D9; border-color:#C2BEB4;"></span>
+                  <span class="swatch-btn__name">Pedra</span>
+                </button>
+                <button type="button" class="swatch-btn" data-theme="charcoal" title="Carvão Noturno">
+                  <span class="swatch-btn__chip" style="background:#151514; border-color:#3A3935;"></span>
+                  <span class="swatch-btn__name">Carvão</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 3: Minimalist Technical Header -->
+          <section class="control-group">
+            <div class="control-group__header">
+              <h3 class="control-group__title">Cabeçalho Técnico</h3>
+              <label class="switch">
+                <input type="checkbox" id="toggle-header" checked />
+                <span class="switch__track"></span>
+              </label>
+            </div>
+
+            <div id="header-fields" class="stack-fields">
+              <div class="input-group">
+                <label for="input-project-title" class="input-label">Projeto / Campanha</label>
+                <input
+                  type="text"
+                  id="input-project-title"
+                  class="text-input"
+                  value="Campanha de Lançamento"
+                  placeholder="Ex: Campanha Inverno 2026"
+                />
+              </div>
+
+              <div class="input-group">
+                <label for="input-project-subtitle" class="input-label">Frente / Observação (opcional)</label>
+                <input
+                  type="text"
+                  id="input-project-subtitle"
+                  class="text-input"
+                  value=""
+                  placeholder="Ex: Desdobramentos Social & Web"
+                />
+              </div>
+
+              <div class="split-inputs">
+                <div class="input-group">
+                  <label for="input-project-version" class="input-label">Rodada</label>
+                  <div class="version-pills">
+                    <button type="button" class="ver-pill is-active" data-ver="v1">v1</button>
+                    <button type="button" class="ver-pill" data-ver="v2">v2</button>
+                    <button type="button" class="ver-pill" data-ver="v3">v3</button>
+                    <button type="button" class="ver-pill" data-ver="Final">Final</button>
+                  </div>
+                  <input type="hidden" id="input-project-version" value="v1" />
+                </div>
+
+                <div class="input-group">
+                  <label for="input-project-date" class="input-label">Data</label>
+                  <input type="date" id="input-project-date" class="text-input text-input--mono" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 4: Shaker Indexing & Finish -->
+          <section class="control-group">
+            <div class="control-group__header">
+              <h3 class="control-group__title">Índices &amp; Acabamento</h3>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <div class="toggle-row__info">
+                  <span class="toggle-row__name">Numeração tabular (01, 02...)</span>
+                  <span class="toggle-row__hint">Referência rápida para pedidos de ajuste</span>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="toggle-indices" checked />
+                  <span class="switch__track"></span>
+                </span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-row__info">
+                  <span class="toggle-row__name">Nome discreto da peça</span>
+                  <span class="toggle-row__hint">Exibe o título editável junto ao número</span>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="toggle-titles" />
+                  <span class="switch__track"></span>
+                </span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-row__info">
+                  <span class="toggle-row__name">Dimensões técnicas (px)</span>
+                  <span class="toggle-row__hint">Ex: 1080×1920 alinhado à direita</span>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="toggle-dimensions" />
+                  <span class="switch__track"></span>
+                </span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-row__info">
+                  <span class="toggle-row__name">Filete de borda (Hairline)</span>
+                  <span class="toggle-row__hint">Delimita peças claras sobre fundo claro</span>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="toggle-borders" checked />
+                  <span class="switch__track"></span>
+                </span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-row__info">
+                  <span class="toggle-row__name">Elevação sutil de contato</span>
+                  <span class="toggle-row__hint">Sombra física suave sob as pranchetas</span>
+                </div>
+                <span class="switch">
+                  <input type="checkbox" id="toggle-shadows" />
+                  <span class="switch__track"></span>
+                </span>
+              </label>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Mobile / Tablet Responsive Drawer Switcher (active <= 960px) -->
+    <nav class="mobile-tabs" aria-label="Painéis em telas compactas">
+      <button type="button" class="mobile-tabs__btn" data-mobile-pane="left">
+        <span>Pranchetas</span>
+      </button>
+      <button type="button" class="mobile-tabs__btn is-active" data-mobile-pane="stage">
+        <span>Mesa Central</span>
+      </button>
+      <button type="button" class="mobile-tabs__btn" data-mobile-pane="right">
+        <span>Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script>
+(function () {
+'use strict';
+/* --- js/formats.js --- */
+/**
+ * PRANCHA — Inteligência de Formatos, Proporções e Sequências
+ * Classifica pranchetas de campanhas mistas sem alterar ou cortar pixels.
+ */
+
+const KNOWN_RATIOS = [
+  { ratio: 9 / 16, label: '9:16', name: 'Story / Reels', family: 'vertical' },
+  { ratio: 4 / 5, label: '4:5', name: 'Feed Vertical', family: 'portrait' },
+  { ratio: 3 / 4, label: '3:4', name: 'Retrato', family: 'portrait' },
+  { ratio: 2 / 3, label: '2:3', name: 'Pôster / Retrato', family: 'portrait' },
+  { ratio: 1 / 1.4142, label: 'ISO A', name: 'Folha A4/A3', family: 'portrait' },
+  { ratio: 1, label: '1:1', name: 'Quadrado', family: 'square' },
+  { ratio: 4 / 3, label: '4:3', name: 'Apresentação', family: 'landscape' },
+  { ratio: 1.4142, label: 'ISO H', name: 'Folha Horizontal', family: 'landscape' },
+  { ratio: 3 / 2, label: '3:2', name: 'Horizontal', family: 'landscape' },
+  { ratio: 16 / 10, label: '16:10', name: 'Tela Web', family: 'landscape' },
+  { ratio: 16 / 9, label: '16:9', name: 'Widescreen', family: 'landscape' },
+  { ratio: 1.91, label: '1.91:1', name: 'Link / Social Ads', family: 'landscape' },
+  { ratio: 21 / 9, label: '21:9', name: 'Banner Panorâmico', family: 'ultrawide' },
+  { ratio: 3 / 1, label: '3:1', name: 'Header / Topo', family: 'ultrawide' },
+  { ratio: 728 / 90, label: '8:1', name: 'Leaderboard', family: 'ultrawide' },
+];
+
+/**
+ * Classifies width & height into format metadata.
+ */
+function classifyDimensions(width, height) {
+  const safeW = Math.max(1, width);
+  const safeH = Math.max(1, height);
+  const aspect = safeW / safeH;
+
+  let closest = null;
+  let minDiff = Infinity;
+  for (const item of KNOWN_RATIOS) {
+    const relDiff = Math.abs(aspect - item.ratio) / item.ratio;
+    if (relDiff < minDiff) {
+      minDiff = relDiff;
+      closest = item;
+    }
+  }
+
+  let family = 'square';
+  if (aspect < 0.66) family = 'vertical';
+  else if (aspect < 0.92) family = 'portrait';
+  else if (aspect <= 1.12) family = 'square';
+  else if (aspect <= 2.25) family = 'landscape';
+  else family = 'ultrawide';
+
+  if (closest && minDiff <= 0.045) {
+    return {
+      aspect,
+      family: closest.family,
+      ratioLabel: closest.label,
+      formatName: closest.name,
+      dimensionsLabel: `${safeW}×${safeH}`,
+      shortBadge: `${closest.name} · ${closest.label}`,
+    };
+  }
+
+  const approxRatio = simplifyRatio(safeW, safeH);
+  const fallbackNames = {
+    vertical: 'Vertical',
+    portrait: 'Retrato',
+    square: 'Quadrado',
+    landscape: 'Horizontal',
+    ultrawide: 'Banner Wide',
+  };
+
+  return {
+    aspect,
+    family,
+    ratioLabel: approxRatio,
+    formatName: fallbackNames[family],
+    dimensionsLabel: `${safeW}×${safeH}`,
+    shortBadge: `${fallbackNames[family]} · ${approxRatio}`,
+  };
+}
+
+function simplifyRatio(w, h) {
+  const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+  const d = gcd(Math.round(w), Math.round(h));
+  const rw = Math.round(w / d);
+  const rh = Math.round(h / d);
+  if (rw <= 32 && rh <= 32) {
+    return `${rw}:${rh}`;
+  }
+  const r = w / h;
+  return r >= 1 ? `${r.toFixed(2).replace(/\.00$/, '')}:1` : `1:${(1 / r).toFixed(2).replace(/\.00$/, '')}`;
+}
+
+/**
+ * Cleans raw filename into an editorial title.
+ */
+function cleanArtboardTitle(filename) {
+  if (!filename) return 'Prancheta';
+  const withoutExt = filename.replace(/\.[^.]+$/, '');
+  return withoutExt
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const naturalCollator = new Intl.Collator('pt-BR', {
+  numeric: true,
+  sensitivity: 'base',
+});
+function compareNatural(a, b) {
+  return naturalCollator.compare(a, b);
+}
+
+/**
+ * Auto-detects sequential carousel slides when importing a batch of files.
+ * Marks `linkNext = true` on adjacent items that share identical dimensions
+ * and explicit carousel/slide naming cues (e.g. "carrossel 01", "slide 1", "card_01", "lamina 1").
+ */
+function autoDetectCarousels(items) {
+  const carouselRegex = /^(.*?(?:carrossel|carousel|slide|lâmina|lamina|card|passo|step|parte|seq)[\s_-]*?)(\d+)(\b.*)$/i;
+  const stripLeadingIndex = (s) => s.replace(/^\d+[\s._-]+/, '').trim().toLowerCase();
+
+  for (let i = 0; i < items.length; i++) {
+    items[i].linkNext = Boolean(items[i].linkNext);
+  }
+
+  for (let i = 0; i < items.length - 1; i++) {
+    const curr = items[i];
+    const next = items[i + 1];
+    if (curr.linkNext) continue;
+
+    const sameSize =
+      Math.abs(curr.width - next.width) <= 2 &&
+      Math.abs(curr.height - next.height) <= 2;
+
+    if (!sameSize) continue;
+
+    const m1 = curr.originalName.replace(/\.[^.]+$/, '').match(carouselRegex);
+    const m2 = next.originalName.replace(/\.[^.]+$/, '').match(carouselRegex);
+
+    if (m1 && m2) {
+      const prefix1 = stripLeadingIndex(m1[1]);
+      const prefix2 = stripLeadingIndex(m2[1]);
+      const num1 = parseInt(m1[2], 10);
+      const num2 = parseInt(m2[2], 10);
+      if (prefix1 === prefix2 && num2 === num1 + 1) {
+        curr.linkNext = true;
+      }
+    }
+  }
+  return items;
+}
+const FAMILY_META = {
+  vertical: {
+    order: 1,
+    title: 'Formatos Verticais · Stories & Reels',
+    short: 'Vertical',
+  },
+  portrait: {
+    order: 2,
+    title: 'Feed & Retratos',
+    short: 'Feed',
+  },
+  square: {
+    order: 3,
+    title: 'Formatos Quadrados',
+    short: '1:1',
+  },
+  landscape: {
+    order: 4,
+    title: 'Formatos Horizontais & Web',
+    short: 'Horizontal',
+  },
+  ultrawide: {
+    order: 5,
+    title: 'Banners & Super Formatos',
+    short: 'Banner',
+  },
+};
+
+
+/* --- js/layout-engine.js --- */
+/**
+ * PRANCHA — Motor de Composição Estratégica (Swiss / Shaker Grid Engine)
+ *
+ * Calcula uma cena determinística (`BoardScene`) consumida identicamente pelo
+ * renderizador Canvas 2D (preview + PNG/JPG) e pelo gerador PDF 1.7 nativo.
+ * Nenhuma prancheta sofre corte (crop) ou distorção de proporção.
+ */
+const SHEET_THEMES = {
+  linen: {
+    id: 'linen',
+    name: 'Papel Algodão',
+    bg: '#F5F2EB',
+    subtleBg: '#EAE6DC',
+    ink: '#1C1B19',
+    muted: '#666159',
+    faint: '#948E84',
+    rule: '#D8D3C7',
+    frameBorder: '#DDD8CC',
+    accent: '#B54426',
+    shadowRgba: 'rgba(24, 22, 18, 0.06)',
+  },
+  white: {
+    id: 'white',
+    name: 'Alva Pura',
+    bg: '#FFFFFF',
+    subtleBg: '#F5F5F3',
+    ink: '#161615',
+    muted: '#63625D',
+    faint: '#94938D',
+    rule: '#E3E2DD',
+    frameBorder: '#E5E4DF',
+    accent: '#B54426',
+    shadowRgba: 'rgba(18, 18, 16, 0.06)',
+  },
+  stone: {
+    id: 'stone',
+    name: 'Pedra Neutra',
+    bg: '#E3E0D9',
+    subtleBg: '#D8D4CC',
+    ink: '#181715',
+    muted: '#57534D',
+    faint: '#7E7A72',
+    rule: '#C7C3B9',
+    frameBorder: '#CBC7BD',
+    accent: '#A63D21',
+    shadowRgba: 'rgba(20, 19, 16, 0.08)',
+  },
+  charcoal: {
+    id: 'charcoal',
+    name: 'Carvão Noturno',
+    bg: '#151514',
+    subtleBg: '#1F1F1D',
+    ink: '#F2EFE9',
+    muted: '#9D9990',
+    faint: '#6E6B64',
+    rule: '#2E2D2A',
+    frameBorder: '#2C2B28',
+    accent: '#D96543',
+    shadowRgba: 'rgba(0, 0, 0, 0.32)',
+  },
+};
+const LAYOUT_PRESETS = {
+  iphone: {
+    id: 'iphone',
+    name: 'iPhone · Vertical',
+    shortDesc: 'Largura calibrada para leitura fluida e pinça no iPhone',
+    boardWidth: 1600,
+    marginX: 84,
+    marginTop: 84,
+    marginBottom: 92,
+    targetRatios: { spacious: 1.08, balanced: 1.58, compact: 2.22 },
+    maxCarouselPerRow: { spacious: 2, balanced: 3, compact: 4 },
+    maxRowHeight: 1560,
+    baseFontScale: 1.0,
+  },
+  web: {
+    id: 'web',
+    name: 'Web · Bento Panorama',
+    shortDesc: 'Grid editorial alinhado nas margens para telas horizontais',
+    boardWidth: 2880,
+    marginX: 112,
+    marginTop: 104,
+    marginBottom: 112,
+    targetRatios: { spacious: 2.35, balanced: 3.18, compact: 4.35 },
+    maxCarouselPerRow: { spacious: 4, balanced: 5, compact: 6 },
+    maxRowHeight: 1320,
+    baseFontScale: 1.18,
+  },
+  hybrid: {
+    id: 'hybrid',
+    name: 'Setores · Por Formato',
+    shortDesc: 'Agrupa automaticamente Stories, Feeds e Banners em faixas',
+    boardWidth: 2240,
+    marginX: 96,
+    marginTop: 96,
+    marginBottom: 104,
+    targetRatios: { spacious: 1.75, balanced: 2.45, compact: 3.35 },
+    maxCarouselPerRow: { spacious: 3, balanced: 4, compact: 5 },
+    maxRowHeight: 1380,
+    baseFontScale: 1.08,
+  },
+  strip: {
+    id: 'strip',
+    name: 'Tira 1:1 · Foco Total',
+    shortDesc: 'Uma peça por linha (carrosséis lado a lado) sem precisar de zoom',
+    boardWidth: 1360,
+    marginX: 76,
+    marginTop: 76,
+    marginBottom: 84,
+    targetRatios: { spacious: 0.75, balanced: 0.85, compact: 0.95 },
+    maxCarouselPerRow: { spacious: 2, balanced: 3, compact: 4 },
+    maxRowHeight: 2050,
+    baseFontScale: 0.96,
+  },
+};
+
+const DENSITY_GUTTERS = {
+  spacious: { gutter: 56, rowGap: 68, carouselGap: 14 },
+  balanced: { gutter: 40, rowGap: 52, carouselGap: 12 },
+  compact: { gutter: 28, rowGap: 38, carouselGap: 10 },
+};
+
+/**
+ * Computes the complete positioned BoardScene.
+ */
+function computeLayout(artboards, config) {
+  const preset = LAYOUT_PRESETS[config.preset] || LAYOUT_PRESETS.iphone;
+  const theme = SHEET_THEMES[config.theme] || SHEET_THEMES.linen;
+  const densityKey = DENSITY_GUTTERS[config.density] ? config.density : 'balanced';
+  const spacing = DENSITY_GUTTERS[densityKey];
+  const fScale = preset.baseFontScale;
+
+  const boardWidth = preset.boardWidth;
+  const marginX = preset.marginX;
+  const innerWidth = boardWidth - marginX * 2;
+
+  if (!artboards || artboards.length === 0) {
+    return {
+      empty: true,
+      width: boardWidth,
+      height: Math.round(boardWidth * 0.7),
+      theme,
+      preset,
+      header: null,
+      sections: [],
+      items: [],
+      brackets: [],
+      footer: null,
+    };
+  }
+
+  // 1. Order artboards according to sortMode while keeping linked carousel chains coherent
+  const orderedChains = buildOrderedChains(artboards, config.sortMode, preset.id);
+
+  // 2. Flatten to assign sequential tabular numbers 01, 02, 03... matching reading order!
+  let runningIndex = 1;
+  for (const chain of orderedChains) {
+    const isCarousel = chain.items.length > 1;
+    const carouselId = isCarousel ? `car_${runningIndex}` : null;
+    chain.items.forEach((item, idx) => {
+      item._displayIndex = runningIndex++;
+      item._indexLabel = String(item._displayIndex).padStart(2, '0');
+      item._carouselId = carouselId;
+      item._carouselPos = isCarousel ? idx + 1 : 0;
+      item._carouselTotal = isCarousel ? chain.items.length : 0;
+    });
+  }
+
+  let cursorY = preset.marginTop;
+
+  // 3. Technical Header
+  let headerSpec = null;
+  if (config.showHeader) {
+    const title = (config.projectTitle || 'Apresentação de Campanha').trim();
+    const subtitle = (config.projectSubtitle || '').trim();
+    const version = (config.projectVersion || 'v1').trim();
+    const dateText = formatStudioDate(config.projectDate);
+
+    const uniqueFamilies = new Set(artboards.map((a) => a.format.family));
+    const countLabel = `${String(artboards.length).padStart(2, '0')} ${
+      artboards.length === 1 ? 'PRANCHETA' : 'PRANCHETAS'
+    }`;
+    const formatCountLabel = `${uniqueFamilies.size} ${
+      uniqueFamilies.size === 1 ? 'FORMATO' : 'FORMATOS'
+    }`;
+    const summaryText = `${countLabel}  ·  ${formatCountLabel}`;
+
+    const titleFontSize = Math.round(34 * fScale);
+    const metaFontSize = Math.round(15 * fScale);
+    const subFontSize = Math.round(17 * fScale);
+
+    const topMetaY = cursorY;
+    const titleY = topMetaY + Math.round(30 * fScale);
+    let ruleY = titleY + titleFontSize + Math.round(22 * fScale);
+    let subtitleY = null;
+
+    if (subtitle) {
+      subtitleY = titleY + titleFontSize + Math.round(10 * fScale);
+      ruleY = subtitleY + subFontSize + Math.round(22 * fScale);
+    }
+
+    headerSpec = {
+      x: marginX,
+      y: cursorY,
+      width: innerWidth,
+      topMetaY,
+      titleY,
+      subtitleY,
+      ruleY,
+      title,
+      subtitle,
+      version,
+      dateText,
+      summaryText,
+      presetTag: preset.id === 'iphone' ? 'MOBILE-FIRST' : 'PANORAMA',
+      titleFontSize,
+      metaFontSize,
+      subFontSize,
+    };
+
+    cursorY = ruleY + Math.round(46 * fScale);
+  }
+
+  // Caption geometry above each artboard (Shaker Peg Rail)
+  const hasAnyCaption = config.showIndices || config.showTitles || config.showDimensions;
+  const captionFontSize = Math.round(14 * fScale);
+  const indexFontSize = Math.round(14 * fScale);
+  const captionRailHeight = hasAnyCaption ? Math.round(28 * fScale) : 0;
+  const bracketRailHeight = Math.round(24 * fScale);
+
+  const placedItems = [];
+  const placedSections = [];
+  const placedBrackets = [];
+
+  // 4. Partition into sections (1 section normally; format-family sections in `hybrid` mode)
+  const sectionGroups = buildSectionGroups(orderedChains, preset.id);
+  const maxCarouselCols = preset.maxCarouselPerRow[densityKey] || 3;
+  const targetRatio = preset.targetRatios[densityKey] || 2.0;
+
+  sectionGroups.forEach((sec, secIdx) => {
+    if (sec.sectionTitle) {
+      if (secIdx > 0) {
+        cursorY += Math.round(spacing.rowGap * 0.45);
+      }
+      const secFontSize = Math.round(14 * fScale);
+      placedSections.push({
+        title: sec.sectionTitle.toUpperCase(),
+        countText: `${String(sec.totalPieces).padStart(2, '0')} ${
+          sec.totalPieces === 1 ? 'PEÇA' : 'PEÇAS'
+        }`,
+        x: marginX,
+        y: cursorY,
+        ruleY: cursorY + secFontSize + Math.round(12 * fScale),
+        width: innerWidth,
+        fontSize: secFontSize,
+      });
+      cursorY += secFontSize + Math.round(36 * fScale);
+    }
+
+    // Split ultra-long carousels cleanly into sub-units that fit readable row limits
+    const rowUnits = splitChainsIntoRowUnits(sec.chains, maxCarouselCols, spacing.carouselGap);
+
+    // Solve rows
+    const rows =
+      preset.id === 'strip'
+        ? rowUnits.map((u) => [u])
+        : partitionUnitsIntoRows(rowUnits, targetRatio, preset.id);
+
+    rows.forEach((rowUnitsList, rIdx) => {
+      const rowHasCarousel = rowUnitsList.some((u) => u.isCarousel);
+      if (rowHasCarousel) {
+        cursorY += bracketRailHeight;
+      }
+
+      // Flatten row items & compute inter-item gaps
+      const flatItems = [];
+      const gapsAfter = [];
+
+      rowUnitsList.forEach((unit, uIdx) => {
+        unit.items.forEach((it, idxInUnit) => {
+          flatItems.push({ item: it, unit });
+          const isLastInUnit = idxInUnit === unit.items.length - 1;
+          const isLastUnit = uIdx === rowUnitsList.length - 1;
+          if (!isLastInUnit) {
+            gapsAfter.push(spacing.carouselGap);
+          } else if (!isLastUnit) {
+            gapsAfter.push(spacing.gutter);
+          } else {
+            gapsAfter.push(0);
+          }
+        });
+      });
+
+      const totalGaps = gapsAfter.reduce((acc, g) => acc + g, 0);
+      const sumAspect = flatItems.reduce((acc, entry) => acc + entry.item.format.aspect, 0);
+
+      const availableW = innerWidth - totalGaps;
+      let rowHeight = availableW / Math.max(0.05, sumAspect);
+
+      // Cap single/sparse tall items so a lone 9:16 story on Web Panorama stays dignified
+      const maxAllowedH = computeMaxRowHeight(flatItems, preset, innerWidth);
+      let rowStartX = marginX;
+      if (rowHeight > maxAllowedH) {
+        rowHeight = maxAllowedH;
+        const actualRowW = sumAspect * rowHeight + totalGaps;
+        // Center single hero piece on `strip` / `iphone`, align to Swiss left grid on multi-row boards
+        if (preset.id === 'strip' || (rows.length === 1 && flatItems.length === 1)) {
+          rowStartX = marginX + (innerWidth - actualRowW) / 2;
+        }
+      }
+
+      rowHeight = Math.round(rowHeight);
+      const artTopY = cursorY + captionRailHeight;
+
+      // Track unit X spans for carousel brackets
+      const unitBounds = new Map();
+      let curX = rowStartX;
+
+      flatItems.forEach((entry, idx) => {
+        const { item, unit } = entry;
+        let itemW = Math.round(rowHeight * item.format.aspect);
+
+        // Snap rightmost edge flush to right margin when unconstrained
+        if (
+          idx === flatItems.length - 1 &&
+          rowStartX === marginX &&
+          Math.abs(curX + itemW - (marginX + innerWidth)) <= 4
+        ) {
+          itemW = marginX + innerWidth - curX;
+        }
+
+        const placement = {
+          id: item.id,
+          artboard: item,
+          indexLabel: item._indexLabel,
+          title: item.title,
+          dimensionsText: `${item.width}×${item.height}`,
+          formatShort: item.format.shortBadge,
+          x: Math.round(curX),
+          y: Math.round(artTopY),
+          width: Math.max(1, itemW),
+          height: Math.max(1, rowHeight),
+          captionY: Math.round(cursorY),
+          captionRailHeight,
+          captionFontSize,
+          indexFontSize,
+          isCarouselMember: unit.isCarousel,
+        };
+
+        placedItems.push(placement);
+
+        if (unit.isCarousel) {
+          if (!unitBounds.has(unit)) {
+            unitBounds.set(unit, {
+              minX: placement.x,
+              maxX: placement.x + placement.width,
+              y: cursorY - bracketRailHeight + Math.round(4 * fScale),
+              unit,
+            });
+          } else {
+            const b = unitBounds.get(unit);
+            b.maxX = placement.x + placement.width;
+          }
+        }
+
+        curX += itemW + gapsAfter[idx];
+      });
+
+      for (const b of unitBounds.values()) {
+        const partSuffix =
+          b.unit.totalParts > 1 ? ` · PARTE ${b.unit.partIndex}/${b.unit.totalParts}` : '';
+        placedBrackets.push({
+          x: b.minX,
+          width: b.maxX - b.minX,
+          y: b.y,
+          label: `SEQUÊNCIA CARROSSEL · ${b.unit.totalInChain} LÂMINAS${partSuffix}`,
+          fontSize: Math.round(11.5 * fScale),
+        });
+      }
+
+      cursorY = artTopY + rowHeight;
+      if (rIdx < rows.length - 1) {
+        cursorY += spacing.rowGap;
+      }
+    });
+
+    if (secIdx < sectionGroups.length - 1) {
+      cursorY += spacing.rowGap;
+    }
+  });
+
+  // 5. Subtle Shaker Footer Colophon
+  const footerRuleY = cursorY + Math.round(52 * fScale);
+  const footerFontSize = Math.round(12.5 * fScale);
+  const footerSpec = config.showHeader
+    ? {
+        x: marginX,
+        ruleY: footerRuleY,
+        textY: footerRuleY + Math.round(18 * fScale),
+        width: innerWidth,
+        fontSize: footerFontSize,
+        leftText: `${(config.projectTitle || 'Campanha').trim()} · ${
+          (config.projectVersion || 'v1').trim()
+        }`,
+        rightText: 'ÍNDICE NUMÉRICO PARA REFERÊNCIA DE APROVAÇÃO',
+      }
+    : null;
+
+  const totalHeight = footerSpec
+    ? footerSpec.textY + footerFontSize + preset.marginBottom
+    : cursorY + preset.marginBottom;
+
+  return {
+    empty: false,
+    width: boardWidth,
+    height: Math.round(totalHeight),
+    theme,
+    preset,
+    config: {
+      showHeader: Boolean(config.showHeader),
+      showIndices: Boolean(config.showIndices),
+      showTitles: Boolean(config.showTitles),
+      showDimensions: Boolean(config.showDimensions),
+      showBorders: Boolean(config.showBorders),
+      showShadows: Boolean(config.showShadows),
+    },
+    header: headerSpec,
+    sections: placedSections,
+    items: placedItems,
+    brackets: placedBrackets,
+    footer: footerSpec,
+  };
+}
+
+/**
+ * Groups adjacent `linkNext` artboards into chains, then sorts chains according to `sortMode`.
+ */
+function buildOrderedChains(artboards, sortMode, presetId) {
+  let working = [...artboards];
+
+  if (sortMode === 'name') {
+    // Sort by filename first, then rebuild carousel links by adjacency if applicable
+    working.sort((a, b) => compareNatural(a.originalName, b.originalName));
+  }
+
+  // Group linked chains from current working order
+  const chains = [];
+  let current = [];
+  for (let i = 0; i < working.length; i++) {
+    const item = working[i];
+    current.push(item);
+    const shouldLink = Boolean(item.linkNext) && i < working.length - 1;
+    if (!shouldLink) {
+      chains.push(createChainMeta(current));
+      current = [];
+    }
+  }
+  if (current.length > 0) {
+    chains.push(createChainMeta(current));
+  }
+
+  if (sortMode === 'strategic' || presetId === 'hybrid') {
+    // Strategic ordering:
+    // On iPhone: wide key-visual banners first (immediate campaign context at top), then carousels/feeds, then stories!
+    // On Hybrid: ordered strictly by format family (Vertical -> Feed -> Square -> Landscape -> Banner)
+    // On Web Bento: balanced grouping keeping carousels & hero pieces anchored cleanly
+    if (presetId === 'hybrid') {
+      chains.sort((a, b) => a.familyOrder - b.familyOrder || a.originalPos - b.originalPos);
+    } else if (presetId === 'iphone') {
+      const iphonePriority = (c) => {
+        if (c.primaryFamily === 'landscape' || c.primaryFamily === 'ultrawide') return 1;
+        if (c.items.length > 1) return 2; // Carousels prominent
+        if (c.primaryFamily === 'portrait' || c.primaryFamily === 'square') return 3;
+        return 4; // Vertical stories in clean pairs/trios
+      };
+      chains.sort((a, b) => iphonePriority(a) - iphonePriority(b) || a.originalPos - b.originalPos);
+    } else {
+      // Web Bento: Hero landscapes + verticals pair beautifully, keep natural strategic flow
+      const webPriority = (c) => {
+        if (c.primaryFamily === 'landscape') return 1;
+        if (c.primaryFamily === 'vertical') return 2;
+        if (c.items.length > 1) return 3;
+        if (c.primaryFamily === 'portrait' || c.primaryFamily === 'square') return 4;
+        return 5; // Ultrawide panoramic anchors at bottom
+      };
+      chains.sort((a, b) => webPriority(a) - webPriority(b) || a.originalPos - b.originalPos);
+    }
+  }
+
+  return chains;
+}
+
+function createChainMeta(items) {
+  const first = items[0];
+  const famMeta = FAMILY_META[first.format.family] || FAMILY_META.square;
+  return {
+    items,
+    primaryFamily: first.format.family,
+    familyOrder: famMeta.order,
+    originalPos: first._orderIndex ?? 0,
+  };
+}
+
+function buildSectionGroups(chains, presetId) {
+  if (presetId !== 'hybrid') {
+    const totalPieces = chains.reduce((s, c) => s + c.items.length, 0);
+    return [{ sectionTitle: null, chains, totalPieces }];
+  }
+
+  const byFamily = new Map();
+  for (const chain of chains) {
+    const fam = chain.primaryFamily;
+    if (!byFamily.has(fam)) {
+      byFamily.set(fam, []);
+    }
+    byFamily.get(fam).push(chain);
+  }
+
+  const groups = [];
+  const sortedFams = [...byFamily.keys()].sort(
+    (a, b) => (FAMILY_META[a]?.order || 99) - (FAMILY_META[b]?.order || 99)
+  );
+
+  for (const fam of sortedFams) {
+    const famChains = byFamily.get(fam);
+    const totalPieces = famChains.reduce((s, c) => s + c.items.length, 0);
+    groups.push({
+      sectionTitle: FAMILY_META[fam]?.title || 'Peças',
+      chains: famChains,
+      totalPieces,
+    });
+  }
+  return groups;
+}
+
+/**
+ * Splits any very long carousel chain into balanced row-sized chunks
+ * (e.g., 6 slides with maxCols=3 -> two chunks of 3 + 3 instead of 5 + 1).
+ */
+function splitChainsIntoRowUnits(chains, maxCarouselCols, carouselGap) {
+  const units = [];
+  for (const chain of chains) {
+    const n = chain.items.length;
+    if (n === 1) {
+      units.push({
+        items: chain.items,
+        isCarousel: false,
+        compositeAspect: chain.items[0].format.aspect,
+        totalInChain: 1,
+        partIndex: 1,
+        totalParts: 1,
+      });
+      continue;
+    }
+
+    const numParts = Math.ceil(n / maxCarouselCols);
+    const baseSize = Math.floor(n / numParts);
+    const remainder = n % numParts;
+
+    let offset = 0;
+    for (let p = 0; p < numParts; p++) {
+      const chunkLen = baseSize + (p < remainder ? 1 : 0);
+      const slice = chain.items.slice(offset, offset + chunkLen);
+      offset += chunkLen;
+
+      const sumAspect = slice.reduce((s, it) => s + it.format.aspect, 0);
+      units.push({
+        items: slice,
+        isCarousel: true,
+        compositeAspect: sumAspect + (slice.length - 1) * (carouselGap / 900),
+        totalInChain: n,
+        partIndex: p + 1,
+        totalParts: numParts,
+      });
+    }
+  }
+  return units;
+}
+
+/**
+ * Optimal Knuth-Plass dynamic programming row partitioner.
+ * Minimizes squared deviation from `targetRatio` while keeping carousels coherent
+ * and ensuring wide banners on iPhone get dedicated full-width legibility.
+ */
+function partitionUnitsIntoRows(units, targetRatio, presetId) {
+  const n = units.length;
+  if (n === 0) return [];
+  if (n === 1) return [[units[0]]];
+
+  const dp = new Array(n + 1).fill(Infinity);
+  const nextBreak = new Array(n + 1).fill(n);
+  dp[n] = 0;
+
+  for (let i = n - 1; i >= 0; i--) {
+    let rowAspect = 0;
+    let pieceCount = 0;
+
+    for (let j = i; j < n; j++) {
+      const u = units[j];
+      rowAspect += u.compositeAspect;
+      pieceCount += u.items.length;
+
+      // On iPhone, a wide banner (aspect >= 1.35) should stand alone at 100% width for crisp legibility
+      if (presetId === 'iphone' && j > i) {
+        const hasWideBanner = units
+          .slice(i, j + 1)
+          .some((x) => !x.isCarousel && x.compositeAspect >= 1.35);
+        if (hasWideBanner) break;
+      }
+
+      // Hard cap on pieces per single row so thumbnails never get microscopic
+      const maxPiecesInRow = presetId === 'iphone' ? 4 : 6;
+      if (j > i && pieceCount > maxPiecesInRow) break;
+
+      const isLastRow = j === n - 1;
+      const diff = rowAspect - targetRatio;
+
+      let badness;
+      if (isLastRow && rowAspect < targetRatio) {
+        // Gentle cost on a slightly shorter final row, unless it's way too sparse
+        badness = Math.pow(diff * 0.55, 2);
+      } else {
+        // Penalize squeezing too many items slightly more than slightly fewer
+        const weight = diff > 0 ? 1.25 : 1.0;
+        badness = Math.pow(diff * weight, 2);
+      }
+
+      // Mild bonus for keeping a multi-slide carousel on its own dedicated row on iPhone
+      if (presetId === 'iphone' && j > i && units.slice(i, j + 1).some((x) => x.isCarousel)) {
+        badness += 0.45;
+      }
+
+      const candidate = badness + dp[j + 1];
+      if (candidate < dp[i]) {
+        dp[i] = candidate;
+        nextBreak[i] = j + 1;
+      }
+
+      // Stop expanding if rowAspect already far exceeds target
+      if (rowAspect > targetRatio * 2.1) break;
+    }
+  }
+
+  const rows = [];
+  let idx = 0;
+  while (idx < n) {
+    const end = nextBreak[idx];
+    rows.push(units.slice(idx, end));
+    idx = end;
+  }
+  return rows;
+}
+
+function computeMaxRowHeight(flatItems, preset, innerWidth) {
+  if (flatItems.length === 1) {
+    const aspect = flatItems[0].item.format.aspect;
+    if (preset.id === 'iphone' || preset.id === 'strip') {
+      // Allow single vertical story on iPhone strip/column to comfortably span up to ~82% width if needed
+      if (aspect < 0.7) {
+        return Math.round(innerWidth * 1.35);
+      }
+      return Math.round(innerWidth / Math.max(0.5, aspect));
+    }
+    // On Web / Hybrid, prevent a lone vertical story from towering 4500px tall
+    return preset.maxRowHeight;
+  }
+  return Math.round(preset.maxRowHeight * 1.25);
+}
+function formatStudioDate(dateStr) {
+  try {
+    const d = dateStr ? new Date(`${dateStr}T12:00:00`) : new Date();
+    if (Number.isNaN(d.getTime())) throw new Error('Invalid date');
+    const day = String(d.getDate()).padStart(2, '0');
+    const months = [
+      'JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN',
+      'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ',
+    ];
+    return `${day} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  } catch {
+    return 'HOJE';
+  }
+}
+
+
+/* --- js/renderer-canvas.js --- */
+/**
+ * PRANCHA — Renderizador Canvas 2D de Alta Definição
+ * Desenha a `BoardScene` com precisão sub-pixel tanto no preview ao vivo
+ * quanto na exportação de arquivos PNG (Retina) e JPG (WhatsApp Safe HD).
+ */
+
+const SANS_STACK = '-apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif';
+const MONO_STACK = '"SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
+
+const MAX_CANVAS_EDGE = 15800;
+const MAX_CANVAS_AREA = 62_000_000;
+
+/**
+ * Computes a hardware-safe scale factor for a given BoardScene and requested scale.
+ */
+function getSafeCanvasScale(sceneWidth, sceneHeight, requestedScale = 1, maxLongEdge = MAX_CANVAS_EDGE) {
+  let scale = requestedScale;
+  const edgeLimit = Math.min(MAX_CANVAS_EDGE, maxLongEdge);
+
+  if (sceneWidth * scale > edgeLimit) {
+    scale = edgeLimit / sceneWidth;
+  }
+  if (sceneHeight * scale > edgeLimit) {
+    scale = edgeLimit / sceneHeight;
+  }
+  const area = sceneWidth * scale * (sceneHeight * scale);
+  if (area > MAX_CANVAS_AREA) {
+    scale *= Math.sqrt(MAX_CANVAS_AREA / area);
+  }
+  return Math.max(0.1, scale);
+}
+
+/**
+ * Renders `scene` onto `canvas` at `scale`.
+ */
+function renderSceneToCanvas(canvas, scene, scale = 1) {
+  const safeScale = getSafeCanvasScale(scene.width, scene.height, scale);
+  const pixelW = Math.max(1, Math.round(scene.width * safeScale));
+  const pixelH = Math.max(1, Math.round(scene.height * safeScale));
+
+  if (canvas.width !== pixelW) canvas.width = pixelW;
+  if (canvas.height !== pixelH) canvas.height = pixelH;
+
+  const ctx = canvas.getContext('2d', { alpha: false });
+  ctx.save();
+  ctx.scale(safeScale, safeScale);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  const { theme } = scene;
+
+  // 1. Sheet Background
+  ctx.fillStyle = theme.bg;
+  ctx.fillRect(0, 0, scene.width, scene.height);
+
+  if (scene.empty) {
+    ctx.restore();
+    return { width: pixelW, height: pixelH, scale: safeScale };
+  }
+
+  // 2. Technical Header
+  if (scene.header) {
+    drawHeader(ctx, scene.header, theme);
+  }
+
+  // 3. Format Section Headers (Hybrid mode)
+  for (const sec of scene.sections) {
+    drawSectionHeader(ctx, sec, theme);
+  }
+
+  // 4. Carousel Sequence Brackets
+  for (const br of scene.brackets) {
+    drawCarouselBracket(ctx, br, theme);
+  }
+
+  // 5. Artboards + Caption Rails
+  for (const p of scene.items) {
+    drawPlacement(ctx, p, scene.config, theme);
+  }
+
+  // 6. Footer Colophon
+  if (scene.footer) {
+    drawFooter(ctx, scene.footer, theme);
+  }
+
+  ctx.restore();
+  return { width: pixelW, height: pixelH, scale: safeScale };
+}
+
+function drawHeader(ctx, h, theme) {
+  ctx.textBaseline = 'top';
+
+  // Top Meta Left: [●] VERSION · DATE
+  ctx.font = `600 ${h.metaFontSize}px ${MONO_STACK}`;
+  const versionTag = h.version.toUpperCase();
+
+  // Subtle Shaker clay dot
+  const dotRadius = Math.max(3.5, h.metaFontSize * 0.24);
+  ctx.fillStyle = theme.accent;
+  ctx.beginPath();
+  ctx.arc(h.x + dotRadius, h.topMetaY + h.metaFontSize * 0.52, dotRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  const verX = h.x + dotRadius * 2 + 10;
+  ctx.fillStyle = theme.ink;
+  ctx.fillText(versionTag, verX, h.topMetaY);
+
+  const verW = ctx.measureText(versionTag).width;
+  ctx.fillStyle = theme.muted;
+  ctx.font = `500 ${h.metaFontSize}px ${MONO_STACK}`;
+  ctx.fillText(`  ·  ${h.dateText}`, verX + verW, h.topMetaY);
+
+  // Top Meta Right: SUMMARY
+  ctx.textAlign = 'right';
+  ctx.fillStyle = theme.muted;
+  ctx.fillText(h.summaryText, h.x + h.width, h.topMetaY);
+  ctx.textAlign = 'left';
+
+  // Project Title
+  ctx.fillStyle = theme.ink;
+  ctx.font = `600 ${h.titleFontSize}px ${SANS_STACK}`;
+  const fittedTitle = truncateText(ctx, h.title, h.width);
+  ctx.fillText(fittedTitle, h.x, h.titleY);
+
+  // Optional Subtitle
+  if (h.subtitle && h.subtitleY !== null) {
+    ctx.fillStyle = theme.muted;
+    ctx.font = `400 ${h.subFontSize}px ${SANS_STACK}`;
+    const fittedSub = truncateText(ctx, h.subtitle, h.width);
+    ctx.fillText(fittedSub, h.x, h.subtitleY);
+  }
+
+  // Architectural Rule
+  drawHairline(ctx, h.x, h.ruleY, h.x + h.width, h.ruleY, theme.rule, 1.25);
+}
+
+function drawSectionHeader(ctx, sec, theme) {
+  ctx.textBaseline = 'top';
+  ctx.font = `600 ${sec.fontSize}px ${MONO_STACK}`;
+  ctx.fillStyle = theme.muted;
+  ctx.fillText(sec.title, sec.x, sec.y);
+
+  ctx.textAlign = 'right';
+  ctx.font = `500 ${sec.fontSize}px ${MONO_STACK}`;
+  ctx.fillStyle = theme.faint;
+  ctx.fillText(sec.countText, sec.x + sec.width, sec.y);
+  ctx.textAlign = 'left';
+
+  drawHairline(ctx, sec.x, sec.ruleY, sec.x + sec.width, sec.ruleY, theme.rule, 1);
+}
+
+function drawCarouselBracket(ctx, br, theme) {
+  const tickH = 6;
+  const lineY = br.y + br.fontSize + 5;
+
+  ctx.textBaseline = 'top';
+  ctx.font = `600 ${br.fontSize}px ${MONO_STACK}`;
+  ctx.fillStyle = theme.accent;
+  const label = truncateText(ctx, br.label, Math.max(80, br.width - 16));
+  ctx.fillText(label, br.x, br.y);
+
+  // Architectural bracket rule with downward end ticks
+  ctx.strokeStyle = theme.accent;
+  ctx.globalAlpha = 0.45;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(br.x, lineY + tickH);
+  ctx.lineTo(br.x, lineY);
+  ctx.lineTo(br.x + br.width, lineY);
+  ctx.lineTo(br.x + br.width, lineY + tickH);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+function drawPlacement(ctx, p, config, theme) {
+  // 1. Caption Rail above Artboard (Zero pixels covered on artboard!)
+  if (p.captionRailHeight > 0) {
+    ctx.textBaseline = 'top';
+    const textY = p.captionY + 2;
+    let curX = p.x;
+    let rightReserved = 0;
+
+    // Right side dimensions badge if enabled and enough space
+    if (config.showDimensions && p.width >= 210) {
+      ctx.font = `500 ${Math.max(11, p.captionFontSize - 1)}px ${MONO_STACK}`;
+      const dimStr = p.dimensionsText;
+      const dimW = ctx.measureText(dimStr).width;
+      if (dimW < p.width * 0.44) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = theme.faint;
+        ctx.fillText(dimStr, p.x + p.width, textY + 1);
+        ctx.textAlign = 'left';
+        rightReserved = dimW + 14;
+      }
+    }
+
+    const maxLeftW = Math.max(30, p.width - rightReserved);
+
+    if (config.showIndices) {
+      ctx.font = `700 ${p.indexFontSize}px ${MONO_STACK}`;
+      ctx.fillStyle = theme.accent;
+      ctx.fillText(p.indexLabel, curX, textY);
+      const idxW = ctx.measureText(p.indexLabel).width;
+      curX += idxW;
+
+      if (config.showTitles && p.title && maxLeftW - idxW > 48) {
+        ctx.font = `500 ${p.captionFontSize}px ${SANS_STACK}`;
+        ctx.fillStyle = theme.muted;
+        const sep = '  ';
+        const sepW = ctx.measureText(sep).width;
+        const fitted = truncateText(ctx, p.title, maxLeftW - idxW - sepW);
+        ctx.fillText(sep + fitted, curX, textY);
+      }
+    } else if (config.showTitles && p.title) {
+      ctx.font = `500 ${p.captionFontSize}px ${SANS_STACK}`;
+      ctx.fillStyle = theme.muted;
+      const fitted = truncateText(ctx, p.title, maxLeftW);
+      ctx.fillText(fitted, curX, textY);
+    }
+  }
+
+  // 2. Contact Shadow (optional)
+  if (config.showShadows) {
+    ctx.save();
+    ctx.shadowColor = theme.shadowRgba;
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 5;
+    ctx.fillStyle = theme.subtleBg;
+    ctx.fillRect(p.x, p.y, p.width, p.height);
+    ctx.restore();
+  }
+
+  // 3. Subtle backing for transparent PNGs/SVGs + Artboard Image
+  if (p.artboard.image) {
+    ctx.drawImage(p.artboard.image, p.x, p.y, p.width, p.height);
+  }
+
+  // 4. Crisp Hairline Border (prevents white artboard edges from bleeding into paper)
+  if (config.showBorders) {
+    ctx.strokeStyle = theme.frameBorder;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.width - 1, p.height - 1);
+  }
+}
+
+function drawFooter(ctx, f, theme) {
+  drawHairline(ctx, f.x, f.ruleY, f.x + f.width, f.ruleY, theme.rule, 1);
+
+  ctx.textBaseline = 'top';
+  ctx.font = `500 ${f.fontSize}px ${MONO_STACK}`;
+  ctx.fillStyle = theme.faint;
+  const maxLeft = f.width * 0.52;
+  ctx.fillText(truncateText(ctx, f.leftText.toUpperCase(), maxLeft), f.x, f.textY);
+
+  if (f.width >= 680) {
+    ctx.textAlign = 'right';
+    ctx.fillText(f.rightText, f.x + f.width, f.textY);
+    ctx.textAlign = 'left';
+  }
+}
+
+function drawHairline(ctx, x1, y1, x2, y2, color, lineWidth = 1) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.beginPath();
+  ctx.moveTo(x1, Math.round(y1) + 0.5);
+  ctx.lineTo(x2, Math.round(y2) + 0.5);
+  ctx.stroke();
+  ctx.restore();
+}
+function truncateText(ctx, text, maxWidth) {
+  if (!text) return '';
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  const ellipsis = '…';
+  const ellW = ctx.measureText(ellipsis).width;
+  if (maxWidth <= ellW) return '';
+
+  let low = 0;
+  let high = text.length;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    const sub = text.slice(0, mid);
+    if (ctx.measureText(sub).width + ellW <= maxWidth) {
+      low = mid;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return text.slice(0, low).trimEnd() + ellipsis;
+}
+
+/**
+ * Exports a BoardScene to a downloadable Blob (`image/png` or `image/jpeg`).
+ */
+async function exportSceneToImageBlob(scene, options = {}) {
+  const {
+    format = 'png', // 'png' | 'jpeg'
+    scale = 2,
+    maxLongEdge = MAX_CANVAS_EDGE,
+    quality = 0.94,
+  } = options;
+
+  const offscreen = document.createElement('canvas');
+  const dims = renderSceneToCanvas(
+    offscreen,
+    scene,
+    getSafeCanvasScale(scene.width, scene.height, scale, maxLongEdge)
+  );
+
+  const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+  const blob = await new Promise((resolve, reject) => {
+    offscreen.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error('Falha ao gerar imagem da prancha.'))),
+      mime,
+      format === 'jpeg' ? quality : undefined
+    );
+  });
+
+  return {
+    blob,
+    width: dims.width,
+    height: dims.height,
+  };
+}
+
+
+/* --- js/exporter-pdf.js --- */
+/**
+ * PRANCHA — Gerador Nativo PDF 1.7 (Zero Dependências)
+ *
+ * Constrói um PDF 1.7 binário de página única com:
+ * - Geometria, linhas e tipografia 100% vetoriais (zoom infinito no iPhone/Web)
+ * - Pranchetas embutidas individualmente em resolução nativa via `/DCTDecode`
+ * - Escala automática segura dentro do limite de MediaBox PDF (14.400 pt)
+ */
+
+const WIN_ANSI_EXTRAS = new Map([
+  [0x20ac, 0x80], // €
+  [0x201a, 0x82], // ‚
+  [0x0192, 0x83], // ƒ
+  [0x201e, 0x84], // „
+  [0x2026, 0x85], // …
+  [0x2020, 0x86], // †
+  [0x2021, 0x87], // ‡
+  [0x02c6, 0x88], // ˆ
+  [0x2030, 0x89], // ‰
+  [0x0160, 0x8a], // Š
+  [0x2039, 0x8b], // ‹
+  [0x0152, 0x8c], // Œ
+  [0x017d, 0x8e], // Ž
+  [0x2018, 0x91], // ‘
+  [0x2019, 0x92], // ’
+  [0x201c, 0x93], // “
+  [0x201d, 0x94], // ”
+  [0x2022, 0x95], // •
+  [0x2013, 0x96], // –
+  [0x2014, 0x97], // —
+  [0x02dc, 0x98], // ˜
+  [0x2122, 0x99], // ™
+  [0x0161, 0x9a], // š
+  [0x203a, 0x9b], // ›
+  [0x0153, 0x9c], // œ
+  [0x017e, 0x9e], // ž
+  [0x0178, 0x9f], // Ÿ
+]);
+
+const textEncoder = new TextEncoder();
+
+/**
+ * Exports `scene` into a single-page vector + native-raster PDF Blob.
+ */
+async function exportSceneToPdfBlob(scene, options = {}) {
+  const { quality = 0.94, maxArtboardEdge = 2800 } = options;
+
+  // Keep MediaBox comfortably within 14,400 pt PDF spec ceiling
+  const maxAllowedPt = 11520;
+  const ptScale = Math.min(0.5, maxAllowedPt / Math.max(scene.width, scene.height, 1));
+  const pageW = +(scene.width * ptScale).toFixed(2);
+  const pageH = +(scene.height * ptScale).toFixed(2);
+
+  const px = (v) => +(v * ptScale).toFixed(3);
+  const py = (topY) => +((scene.height - topY) * ptScale).toFixed(3);
+
+  // Prepare image XObjects for each placement (deduplicated by artboard id)
+  const imageObjectsByArtboardId = new Map();
+  let imgIndex = 1;
+
+  for (const p of scene.items) {
+    const ab = p.artboard;
+    if (!ab || !ab.image || imageObjectsByArtboardId.has(ab.id)) continue;
+
+    const encoded = await rasterizeArtboardJpeg(ab, scene.theme.bg, maxArtboardEdge, quality);
+    imageObjectsByArtboardId.set(ab.id, {
+      pdfName: `/Im${imgIndex++}`,
+      width: encoded.width,
+      height: encoded.height,
+      bytes: encoded.bytes,
+    });
+  }
+
+  // Build PDF vector content stream commands
+  const ops = [];
+  const { theme } = scene;
+
+  // 1. Sheet Background
+  ops.push('q');
+  ops.push(`${hexToPdfRgb(theme.bg)} rg`);
+  ops.push(`0 0 ${pageW} ${pageH} re f`);
+  ops.push('Q');
+
+  if (!scene.empty) {
+    // 2. Technical Header
+    if (scene.header) {
+      const h = scene.header;
+      const metaFs = px(h.metaFontSize);
+      const titleFs = px(h.titleFontSize);
+      const subFs = px(h.subFontSize);
+
+      // Clay accent dot (approximated cleanly as filled circle via 4 cubic Beziers)
+      const dotR = px(Math.max(3.5, h.metaFontSize * 0.24));
+      const dotCx = px(h.x) + dotR;
+      const dotCy = py(h.topMetaY + h.metaFontSize * 0.52);
+      ops.push(`${hexToPdfRgb(theme.accent)} rg`);
+      ops.push(pdfCircleOps(dotCx, dotCy, dotR));
+
+      // Version + Date
+      const verTag = h.version.toUpperCase();
+      const verX = px(h.x) + dotR * 2 + px(10);
+      const metaBaseY = py(h.topMetaY + h.metaFontSize * 0.8);
+
+      ops.push(pdfTextOp('/F4', metaFs, verX, metaBaseY, verTag, theme.ink));
+      const verWidthPt = verTag.length * metaFs * 0.6;
+      const dateSegment = `  ·  ${h.dateText}`;
+      ops.push(pdfTextOp('/F3', metaFs, verX + verWidthPt, metaBaseY, dateSegment, theme.muted));
+
+      // Right-aligned Summary (exact Courier advance = 0.60 * fontSize)
+      const sumWidthPt = h.summaryText.length * metaFs * 0.6;
+      const sumX = px(h.x + h.width) - sumWidthPt;
+      ops.push(pdfTextOp('/F3', metaFs, sumX, metaBaseY, h.summaryText, theme.muted));
+
+      // Project Title
+      const fittedTitle = truncateHelvetica(h.title, px(h.width), titleFs, true);
+      const titleBaseY = py(h.titleY + h.titleFontSize * 0.82);
+      ops.push(pdfTextOp('/F2', titleFs, px(h.x), titleBaseY, fittedTitle, theme.ink));
+
+      // Optional Subtitle
+      if (h.subtitle && h.subtitleY !== null) {
+        const fittedSub = truncateHelvetica(h.subtitle, px(h.width), subFs, false);
+        const subBaseY = py(h.subtitleY + h.subFontSize * 0.82);
+        ops.push(pdfTextOp('/F1', subFs, px(h.x), subBaseY, fittedSub, theme.muted));
+      }
+
+      // Header Rule
+      ops.push(pdfLineOp(px(h.x), py(h.ruleY), px(h.x + h.width), py(h.ruleY), theme.rule, px(1.25)));
+    }
+
+    // 3. Section Headers
+    for (const sec of scene.sections) {
+      const sFs = px(sec.fontSize);
+      const baseY = py(sec.y + sec.fontSize * 0.8);
+      ops.push(pdfTextOp('/F4', sFs, px(sec.x), baseY, sec.title, theme.muted));
+
+      const cntW = sec.countText.length * sFs * 0.6;
+      ops.push(pdfTextOp('/F3', sFs, px(sec.x + sec.width) - cntW, baseY, sec.countText, theme.faint));
+      ops.push(pdfLineOp(px(sec.x), py(sec.ruleY), px(sec.x + sec.width), py(sec.ruleY), theme.rule, px(1)));
+    }
+
+    // 4. Carousel Sequence Brackets
+    for (const br of scene.brackets) {
+      const bFs = px(br.fontSize);
+      const baseY = py(br.y + br.fontSize * 0.8);
+      const maxChars = Math.max(8, Math.floor((px(br.width) - px(12)) / (bFs * 0.6)));
+      const label = br.label.length > maxChars ? br.label.slice(0, maxChars - 1) + '…' : br.label;
+      ops.push(pdfTextOp('/F4', bFs, px(br.x), baseY, label, theme.accent));
+
+      const lineTopScene = br.y + br.fontSize + 5;
+      const tickScene = 6;
+      const yTop = py(lineTopScene);
+      const yBot = py(lineTopScene + tickScene);
+      const x1 = px(br.x);
+      const x2 = px(br.x + br.width);
+
+      ops.push('q');
+      ops.push(`${hexToPdfRgb(blendHex(theme.accent, theme.bg, 0.5))} RG`);
+      ops.push(`${Math.max(0.5, px(1.2)).toFixed(3)} w`);
+      ops.push(`${x1} ${yBot} m ${x1} ${yTop} l ${x2} ${yTop} l ${x2} ${yBot} l S`);
+      ops.push('Q');
+    }
+
+    // 5. Artboards + Captions
+    for (const p of scene.items) {
+      // Caption rail
+      if (p.captionRailHeight > 0) {
+        const capFs = px(p.captionFontSize);
+        const idxFs = px(p.indexFontSize);
+        const textBaseY = py(p.captionY + 2 + p.captionFontSize * 0.8);
+        let leftXPt = px(p.x);
+        let rightReservedPt = 0;
+
+        if (scene.config.showDimensions && p.width >= 210) {
+          const dimFs = px(Math.max(11, p.captionFontSize - 1));
+          const dimW = p.dimensionsText.length * dimFs * 0.6;
+          if (dimW < px(p.width) * 0.44) {
+            const dimX = px(p.x + p.width) - dimW;
+            ops.push(pdfTextOp('/F3', dimFs, dimX, textBaseY, p.dimensionsText, theme.faint));
+            rightReservedPt = dimW + px(14);
+          }
+        }
+
+        const maxLeftPt = Math.max(px(24), px(p.width) - rightReservedPt);
+
+        if (scene.config.showIndices) {
+          ops.push(pdfTextOp('/F4', idxFs, leftXPt, textBaseY, p.indexLabel, theme.accent));
+          const idxWPt = p.indexLabel.length * idxFs * 0.6;
+
+          if (scene.config.showTitles && p.title && maxLeftPt - idxWPt > px(45)) {
+            const gapPt = px(10);
+            const titleFitted = truncateHelvetica(p.title, maxLeftPt - idxWPt - gapPt, capFs, false);
+            ops.push(pdfTextOp('/F1', capFs, leftXPt + idxWPt + gapPt, textBaseY, titleFitted, theme.muted));
+          }
+        } else if (scene.config.showTitles && p.title) {
+          const titleFitted = truncateHelvetica(p.title, maxLeftPt, capFs, false);
+          ops.push(pdfTextOp('/F1', capFs, leftXPt, textBaseY, titleFitted, theme.muted));
+        }
+      }
+
+      // Subtle shadow backing rect if enabled
+      const rx = px(p.x);
+      const ry = py(p.y + p.height);
+      const rw = px(p.width);
+      const rh = px(p.height);
+
+      if (scene.config.showShadows) {
+        const shadowOffset = px(3);
+        const softShadowHex = blendHex('#000000', theme.bg, theme.id === 'charcoal' ? 0.35 : 0.055);
+        ops.push('q');
+        ops.push(`${hexToPdfRgb(softShadowHex)} rg`);
+        ops.push(`${(rx + px(1)).toFixed(3)} ${(ry - shadowOffset).toFixed(3)} ${rw} ${rh} re f`);
+        ops.push('Q');
+      }
+
+      // Draw embedded native-resolution image XObject
+      const imgObj = imageObjectsByArtboardId.get(p.artboard.id);
+      if (imgObj) {
+        ops.push('q');
+        ops.push(`${rw} 0 0 ${rh} ${rx} ${ry} cm`);
+        ops.push(`${imgObj.pdfName} Do`);
+        ops.push('Q');
+      }
+
+      // Crisp vector hairline border
+      if (scene.config.showBorders) {
+        ops.push('q');
+        ops.push(`${hexToPdfRgb(theme.frameBorder)} RG`);
+        ops.push(`${Math.max(0.4, px(1)).toFixed(3)} w`);
+        ops.push(`${rx} ${ry} ${rw} ${rh} re S`);
+        ops.push('Q');
+      }
+    }
+
+    // 6. Footer Colophon
+    if (scene.footer) {
+      const f = scene.footer;
+      ops.push(pdfLineOp(px(f.x), py(f.ruleY), px(f.x + f.width), py(f.ruleY), theme.rule, px(1)));
+
+      const fFs = px(f.fontSize);
+      const fBaseY = py(f.textY + f.fontSize * 0.8);
+      const maxLeftChars = Math.max(10, Math.floor((px(f.width) * 0.52) / (fFs * 0.6)));
+      const leftUp = f.leftText.toUpperCase();
+      const fittedLeft = leftUp.length > maxLeftChars ? leftUp.slice(0, maxLeftChars - 1) + '…' : leftUp;
+
+      ops.push(pdfTextOp('/F3', fFs, px(f.x), fBaseY, fittedLeft, theme.faint));
+
+      if (f.width >= 680) {
+        const rW = f.rightText.length * fFs * 0.6;
+        ops.push(pdfTextOp('/F3', fFs, px(f.x + f.width) - rW, fBaseY, f.rightText, theme.faint));
+      }
+    }
+  }
+
+  // Assemble PDF Object Graph
+  // Obj 1: Catalog
+  // Obj 2: Pages
+  // Obj 3: Page
+  // Obj 4..7: Fonts (/F1..F4)
+  // Obj 8: Content Stream
+  // Obj 9..N: Image XObjects
+  const objects = [];
+  const addObject = (chunks) => {
+    objects.push(chunks);
+    return objects.length; // 1-based object ID
+  };
+
+  addObject([strBytes('<< /Type /Catalog /Pages 2 0 R >>')]); // 1
+  addObject([strBytes('<< /Type /Pages /Kids [3 0 R] /Count 1 >>')]); // 2
+
+  // Placeholder for Page (Obj 3) — filled once XObject IDs are assigned
+  addObject([]); // 3
+
+  const f1Id = addObject([strBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>')]);
+  const f2Id = addObject([strBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>')]);
+  const f3Id = addObject([strBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>')]);
+  const f4Id = addObject([strBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>')]);
+
+  const contentBytes = strBytes(ops.join('\n'));
+  const contentObjId = addObject([
+    strBytes(`<< /Length ${contentBytes.byteLength} >>\nstream\n`),
+    contentBytes,
+    strBytes('\nendstream'),
+  ]);
+
+  const xObjectEntries = [];
+  for (const img of imageObjectsByArtboardId.values()) {
+    const imgObjId = addObject([
+      strBytes(
+        `<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.bytes.byteLength} >>\nstream\n`
+      ),
+      img.bytes,
+      strBytes('\nendstream'),
+    ]);
+    xObjectEntries.push(`${img.pdfName} ${imgObjId} 0 R`);
+  }
+
+  const pageDict =
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
+    `/Resources << ` +
+    `/Font << /F1 ${f1Id} 0 R /F2 ${f2Id} 0 R /F3 ${f3Id} 0 R /F4 ${f4Id} 0 R >> ` +
+    `/XObject << ${xObjectEntries.join(' ')} >> ` +
+    `>> ` +
+    `/Contents ${contentObjId} 0 R >>`;
+  objects[2] = [strBytes(pageDict)];
+
+  // Serialize entire PDF with exact byte offsets
+  const fileChunks = [];
+  let offset = 0;
+  const pushBytes = (u8) => {
+    fileChunks.push(u8);
+    offset += u8.byteLength;
+  };
+
+  // Binary PDF 1.7 header
+  pushBytes(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+
+  const xrefOffsets = [0];
+  objects.forEach((objChunks, idx) => {
+    const objId = idx + 1;
+    xrefOffsets.push(offset);
+    pushBytes(strBytes(`${objId} 0 obj\n`));
+    for (const c of objChunks) {
+      pushBytes(c);
+    }
+    pushBytes(strBytes('\nendobj\n'));
+  });
+
+  const xrefStart = offset;
+  const totalObjs = objects.length + 1;
+  let xrefStr = `xref\n0 ${totalObjs}\n0000000000 65535 f \n`;
+  for (let i = 1; i < totalObjs; i++) {
+    xrefStr += `${String(xrefOffsets[i]).padStart(10, '0')} 00000 n \n`;
+  }
+  xrefStr += `trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
+  pushBytes(strBytes(xrefStr));
+
+  return {
+    blob: new Blob(fileChunks, { type: 'application/pdf' }),
+    pageWidthPt: pageW,
+    pageHeightPt: pageH,
+    embeddedCount: imageObjectsByArtboardId.size,
+  };
+}
+
+async function rasterizeArtboardJpeg(artboard, bgHex, maxEdge, quality) {
+  let targetW = artboard.width;
+  let targetH = artboard.height;
+
+  if (Math.max(targetW, targetH) > maxEdge) {
+    const ratio = maxEdge / Math.max(targetW, targetH);
+    targetW = Math.max(1, Math.round(targetW * ratio));
+    targetH = Math.max(1, Math.round(targetH * ratio));
+  }
+
+  const c = document.createElement('canvas');
+  c.width = targetW;
+  c.height = targetH;
+  const ctx = c.getContext('2d', { alpha: false });
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = bgHex;
+  ctx.fillRect(0, 0, targetW, targetH);
+  ctx.drawImage(artboard.image, 0, 0, targetW, targetH);
+
+  const blob = await new Promise((resolve, reject) => {
+    c.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error('Falha ao codificar prancheta para PDF.'))),
+      'image/jpeg',
+      quality
+    );
+  });
+  const ab = await blob.arrayBuffer();
+  return {
+    width: targetW,
+    height: targetH,
+    bytes: new Uint8Array(ab),
+  };
+}
+
+function strBytes(str) {
+  return textEncoder.encode(str);
+}
+
+function encodeWinAnsiHex(str) {
+  let hex = '<';
+  for (let i = 0; i < str.length; i++) {
+    const code = str.charCodeAt(i);
+    let byte = 0x3f; // '?'
+    if (code >= 0x20 && code <= 0x7e) {
+      byte = code;
+    } else if (code >= 0xa0 && code <= 0xff) {
+      byte = code;
+    } else if (WIN_ANSI_EXTRAS.has(code)) {
+      byte = WIN_ANSI_EXTRAS.get(code);
+    }
+    hex += byte.toString(16).padStart(2, '0').toUpperCase();
+  }
+  hex += '>';
+  return hex;
+}
+
+function pdfTextOp(fontRef, sizePt, xPt, yPt, text, hexColor) {
+  if (!text) return '';
+  return `BT ${hexToPdfRgb(hexColor)} rg ${fontRef} ${sizePt.toFixed(2)} Tf ${xPt.toFixed(3)} ${yPt.toFixed(3)} Td ${encodeWinAnsiHex(text)} Tj ET`;
+}
+
+function pdfLineOp(x1, y1, x2, y2, hexColor, widthPt) {
+  const w = Math.max(0.35, widthPt).toFixed(3);
+  return `q ${hexToPdfRgb(hexColor)} RG ${w} w ${x1.toFixed(3)} ${y1.toFixed(3)} m ${x2.toFixed(3)} ${y2.toFixed(3)} l S Q`;
+}
+
+function pdfCircleOps(cx, cy, r) {
+  const k = 0.55228475 * r;
+  const f = (n) => n.toFixed(3);
+  return (
+    `${f(cx + r)} ${f(cy)} m ` +
+    `${f(cx + r)} ${f(cy + k)} ${f(cx + k)} ${f(cy + r)} ${f(cx)} ${f(cy + r)} c ` +
+    `${f(cx - k)} ${f(cy + r)} ${f(cx - r)} ${f(cy + k)} ${f(cx - r)} ${f(cy)} c ` +
+    `${f(cx - r)} ${f(cy - k)} ${f(cx - k)} ${f(cy - r)} ${f(cx)} ${f(cy - r)} c ` +
+    `${f(cx + k)} ${f(cy - r)} ${f(cx + r)} ${f(cy - k)} ${f(cx + r)} ${f(cy)} c f`
+  );
+}
+
+function hexToPdfRgb(hex) {
+  const clean = (hex || '#000000').replace('#', '');
+  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+  const r = (parseInt(full.slice(0, 2), 16) / 255).toFixed(4);
+  const g = (parseInt(full.slice(2, 4), 16) / 255).toFixed(4);
+  const b = (parseInt(full.slice(4, 6), 16) / 255).toFixed(4);
+  return `${r} ${g} ${b}`;
+}
+
+function blendHex(fgHex, bgHex, alpha) {
+  const parse = (h) => {
+    const c = (h || '#000000').replace('#', '');
+    return [
+      parseInt(c.slice(0, 2), 16),
+      parseInt(c.slice(2, 4), 16),
+      parseInt(c.slice(4, 6), 16),
+    ];
+  };
+  const [r1, g1, b1] = parse(fgHex);
+  const [r2, g2, b2] = parse(bgHex);
+  const mix = (a, b) =>
+    Math.round(a * alpha + b * (1 - alpha))
+      .toString(16)
+      .padStart(2, '0');
+  return `#${mix(r1, r2)}${mix(g1, g2)}${mix(b1, b2)}`;
+}
+
+function estimateHelveticaWidth(str, fontSizePt, bold = false) {
+  let emSum = 0;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if ('ilI1.,:;|! '.includes(ch)) emSum += 0.28;
+    else if ('mwMW@%—'.includes(ch)) emSum += 0.86;
+    else if (ch >= 'A' && ch <= 'Z') emSum += 0.68;
+    else emSum += 0.54;
+  }
+  return emSum * fontSizePt * (bold ? 1.05 : 1.0);
+}
+
+function truncateHelvetica(str, maxWidthPt, fontSizePt, bold = false) {
+  if (!str) return '';
+  if (estimateHelveticaWidth(str, fontSizePt, bold) <= maxWidthPt) return str;
+  let out = str;
+  while (out.length > 1 && estimateHelveticaWidth(out + '…', fontSizePt, bold) > maxWidthPt) {
+    out = out.slice(0, -1);
+  }
+  return out.trimEnd() + '…';
+}
+
+
+/* --- js/sample-campaign.js --- */
+/**
+ * PRANCHA — Gerador Procedural de Campanha de Demonstração
+ * Cria 8 pranchetas de alta resolução com formatos mistos reais (Stories 9:16,
+ * Carrossel 4:5 conectado em 3 lâminas, Quadrado 1:1, Hero Web 16:9 e Banner 3:1)
+ * inspiradas na estética Shaker & Tipografia Suíça.
+ */
+
+const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif';
+const MONO = '"SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace';
+const SERIF = 'Georgia, "Times New Roman", serif';
+async function generateSampleCampaignFiles() {
+  const specs = [
+    {
+      filename: '01_Hero-Web_16x9.png',
+      w: 1920,
+      h: 1080,
+      draw: (ctx, w, h) => {
+        fillBg(ctx, w, h, '#1C1B18');
+        drawGridLines(ctx, w, h, 'rgba(245,242,235,0.08)', 80);
+
+        // Warm Shaker Terracotta Architectural Block
+        ctx.fillStyle = '#B54426';
+        ctx.fillRect(1080, 96, 744, 888);
+
+        // Geometric Shaker Peg Circle + Mortise motif
+        ctx.fillStyle = '#F5F2EB';
+        ctx.beginPath();
+        ctx.arc(1452, 430, 175, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1C1B18';
+        ctx.beginPath();
+        ctx.arc(1452, 430, 38, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#EDE9DF';
+        ctx.fillRect(1302, 690, 300, 18);
+
+        // Left Typography
+        drawTag(ctx, 96, 108, 'EXPOSIÇÃO ANUAL · PAVILHÃO CENTRAL', '#D96543');
+        ctx.fillStyle = '#F5F2EB';
+        ctx.font = `600 104px ${SANS}`;
+        ctx.fillText('Forma é', 96, 310);
+        ctx.font = `italic 400 112px ${SERIF}`;
+        ctx.fillText('Função Pura.', 96, 432);
+
+        ctx.fillStyle = '#A8A298';
+        ctx.font = `400 30px ${SANS}`;
+        ctx.fillText('Mobiliário utilitário, marcenaria honesta e desenho essencial.', 96, 535);
+        ctx.fillText('Curadoria de peças originais do século XIX ao design digital.', 96, 580);
+
+        // CTA Pill
+        ctx.fillStyle = '#F5F2EB';
+        ctx.fillRect(96, 860, 360, 78);
+        ctx.fillStyle = '#1C1B18';
+        ctx.font = `600 22px ${MONO}`;
+        ctx.fillText('RESERVAR INGRESSO →', 136, 907);
+
+        ctx.fillStyle = '#8C867C';
+        ctx.font = `500 20px ${MONO}`;
+        ctx.fillText('14 NOV — 28 FEV  ·  ENTRADA GRATUITA', 500, 907);
+      },
+    },
+    {
+      filename: '02_Carrossel_01.png',
+      w: 1080,
+      h: 1350,
+      draw: (ctx, w, h) => {
+        fillBg(ctx, w, h, '#EAE5D9');
+        drawBorder(ctx, w, h, '#D1CBBF');
+        drawTag(ctx, 78, 84, '01 / 03 · PRINCÍPIOS SHAKER', '#B54426');
+
+        ctx.fillStyle = '#1C1B18';
+        ctx.font = `600 80px ${SANS}`;
+        ctx.fillText('Não faça nada', 78, 250);
+        ctx.fillText('que não seja', 78, 342);
+        ctx.font = `italic 400 86px ${SERIF}`;
+        ctx.fillStyle = '#B54426';
+        ctx.fillText('necessário.', 78, 440);
+
+        // Continuous horizontal wooden peg rail spanning across Slide 1 -> 2 -> 3!
+        ctx.fillStyle = '#2B2925';
+        ctx.fillRect(0, 760, w, 36);
+        // Pegs
+        drawPeg(ctx, 270, 778, '#B54426');
+        drawPeg(ctx, 810, 778, '#F5F2EB');
+
+        // Hanging Minimalist Frame on Slide 1
+        ctx.strokeStyle = '#2B2925';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(270, 778);
+        ctx.lineTo(170, 920);
+        ctx.moveTo(270, 778);
+        ctx.lineTo(370, 920);
+        ctx.stroke();
+        ctx.fillStyle = '#FCFBF8';
+        ctx.fillRect(140, 920, 260, 280);
+        ctx.strokeRect(140, 920, 260, 280);
+
+        ctx.fillStyle = '#57534C';
+        ctx.font = `500 24px ${MONO}`;
+        ctx.fillText('DESLIZE PARA CONTINUAR →', 610, 1265);
+      },
+    },
+    {
+      filename: '03_Carrossel_02.png',
+      w: 1080,
+      h: 1350,
+      draw: (ctx, w, h) => {
+        fillBg(ctx, w, h, '#EAE5D9');
+        drawBorder(ctx, w, h, '#D1CBBF');
+        drawTag(ctx, 78, 84, '02 / 03 · PROPORÇÃO & ENCAIXE', '#2A4B3C');
+
+        ctx.fillStyle = '#1C1B18';
+        ctx.font = `600 72px ${SANS}`;
+        ctx.fillText('A beleza repousa', 78, 250);
+        ctx.fillText('exatamente na', 78, 336);
+        ctx.font = `italic 400 82px ${SERIF}`;
+        ctx.fillStyle = '#2A4B3C';
+        ctx.fillText('utilidade.', 78, 430);
+
+        // Continuation of the exact same horizontal peg rail at y=760!
+        ctx.fillStyle = '#2B2925';
+        ctx.fillRect(0, 760, w, 36);
+        drawPeg(ctx, 320, 778, '#2A4B3C');
+        drawPeg(ctx, 760, 778, '#B54426');
+
+        // Hanging Shaker Clock / Geometric Circle
+        ctx.strokeStyle = '#2B2925';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(540, 778);
+        ctx.lineTo(540, 890);
+        ctx.stroke();
+
+        ctx.fillStyle = '#2A4B3C';
+        ctx.beginPath();
+        ctx.arc(540, 1035, 145, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#F5F2EB';
+        ctx.beginPath();
+        ctx.arc(540, 1035, 102, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#1C1B18';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(540, 1035);
+        ctx.lineTo(540, 965);
+        ctx.moveTo(540, 1035);
+        ctx.lineTo(595, 1065);
+        ctx.stroke();
+
+        ctx.fillStyle = '#57534C';
+        ctx.font = `500 24px ${MONO}`;
+        ctx.fillText('CONTINUA →', 835, 1265);
+      },
+    },
+    {
+      filename: '04_Carrossel_03.png',
+      w: 1080,
+      h: 1350,
+      draw: (ctx, w, h) => {
+        fillBg(ctx, w, h, '#EAE5D9');
+        drawBorder(ctx, w, h, '#D1CBBF');
+        drawTag(ctx, 78, 84, '03 / 03 · ACABAMENTO INTEGRAL', '#B54426');
+
+        ctx.fillStyle = '#1C1B18';
+        ctx.font = `600 72px ${SANS}`;
+        ctx.fillText('Ordem visível', 78, 250);
+        ctx.fillText('em cada detalhe.', 78, 336);
+
+        ctx.fillStyle = '#5C574F';
+        ctx.font = `400 34px ${SANS}`;
+        ctx.fillText('Visite a mostra completa com 42 peças', 78, 435);
+        ctx.fillText('restauradas e oficinas abertas.', 78, 482);
+
+        // End of continuous peg rail at y=760!
+        ctx.fillStyle = '#2B2925';
+        ctx.fillRect(0, 760, 880, 36);
+        drawPeg(ctx, 260, 778, '#F5F2EB');
+        drawPeg(ctx, 680, 778, '#B54426');
+
+        // Clean Ticket Card
+        ctx.fillStyle = '#1C1B18';
+        ctx.fillRect(78, 910, 924, 280);
+        ctx.fillStyle = '#F5F2EB';
+        ctx.font = `600 44px ${SANS}`;
+        ctx.fillText('Oficina Aberta · Sábados 10h', 130, 1020);
+        ctx.fillStyle = '#D96543';
+        ctx.font = `600 26px ${MONO}`;
+        ctx.fillText('INSCRIÇÕES NO LINK DA BIO  ·  VAGAS LIMITADAS', 130, 1110);
+      },
+    },
+    {
+      filename: '05_Story-Convite_9x16.png',
+      w: 1080,
+      h: 1920,
+      draw: (ctx, w, h) => {
+        fillBg(ctx, w, h, '#B54426');
+        drawGridLines(ctx, w, h, 'rgba(255,255,255,0.08)', 90);
+
+        drawTag(ctx, 84, 140, 'STORIES · ABERTURA HOJE ÀS 19H', '#F5F2EB');
+
+        ctx.fillStyle = '#F5F2EB';
+        ctx.font = `600 112px ${SANS}`;
+        ctx.fillText('Madeira,', 84, 370);
+        ctx.fillText('Luz &', 84, 495);
+        ctx.font = `italic 400 120px ${SERIF}`;
+        ctx.fillText('Silêncio.', 84, 625);
+
+        // Architectural Arch / Frame
+        ctx.fillStyle = '#F5F2EB';
+        ctx.fillRect(84, 760, 912, 820);
+
+        ctx.fillStyle = '#1C1B18';
+        ctx.fillRect(164, 840, 752, 480);
+
+        // Ladderback chair minimalist geometric bars
+        ctx.fillStyle = '#EAE5D9';
+        for (let i = 0; i < 4; i++) {
+          ctx.fillRect(340, 910 + i * 88, 400, 26);
+        }
+        ctx.fillRect(320, 880, 28, 400);
+        ctx.fillRect(732, 880, 28, 400);
+
+        ctx.fillStyle = '#1C1B18';
+        ctx.font = `600 38px ${SANS}`;
+        ctx.fillText('Galeria Norte · São Paulo', 164, 1415);
+        ctx.fillStyle = '#6B665E';
+        ctx.font = `500 26px ${MONO}`;
+        ctx.fillText('TER A DOM · 10H ÀS 20H', 164, 1478);
+
+        ctx.fillStyle = '#F5F2EB';
+        ctx.font = `600 28px ${MONO}`;
+        ctx.fillText('↑ ACESSE A PROGRAMAÇÃO COMPLETA', 215, 1765);
+      },
+    },
+    {
+      filename: '06_Story-Agenda_9x16.png',
+      w: 1080,
+      h: 1920,
+      draw: (ctx, w, h) => {
+        fillBg(ctx, w, h, '#233B30');
+        drawTag(ctx, 84, 140, 'PROGRAMAÇÃO · CICLO DE PALESTRAS', '#E8DFCA');
+
+        ctx.fillStyle = '#F5F2EB';
+        ctx.font = `600 92px ${SANS}`;
+        ctx.fillText('Encontros', 84, 340);
+        ctx.font = `italic 400 96px ${SERIF}`;
+        ctx.fillText('de Oficina', 84, 448);
+
+        const talks = [
+          ['18 NOV · 19H', 'Encaixes sem pregos: a geometria estrutural', 'Sala 01'],
+          ['25 NOV · 19H', 'Da oficina Shaker ao design de interfaces', 'Auditório'],
+          ['02 DEZ · 15H', 'Pigmentos minerais e acabamento natural', 'Ateliê Sul'],
+        ];
+
+        talks.forEach(([date, title, room], idx) => {
+          const top = 620 + idx * 320;
+          ctx.strokeStyle = 'rgba(245,242,235,0.25)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(84, top);
+          ctx.lineTo(996, top);
+          ctx.stroke();
+
+          ctx.fillStyle = '#D98A5F';
+          ctx.font = `600 26px ${MONO}`;
+          ctx.fillText(`${date}   ·   ${room.toUpperCase()}`, 84, top + 58);
+
+          ctx.fillStyle = '#F5F2EB';
+          ctx.font = `500 42px ${SANS}`;
+          wrapSimple(ctx, title, 84, top + 128, 880, 54);
+        });
+
+        ctx.fillStyle = '#F5F2EB';
+        ctx.fillRect(84, 1660, 912, 110);
+        ctx.fillStyle = '#233B30';
+        ctx.font = `700 28px ${MONO}`;
+        ctx.fillText('GARANTIR LUGAR GRATUITO →', 275, 1726);
+      },
+    },
+    {
+      filename: '07_Post-Quadrado_1x1.png',
+      w: 1080,
+      h: 1080,
+      draw: (ctx, w, h) => {
+        fillBg(ctx, w, h, '#FAF8F3');
+        drawBorder(ctx, w, h, '#DCD7CB');
+
+        // Crisp Bauhaus/Shaker Grid Quadrant
+        ctx.strokeStyle = '#DCD7CB';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(540, 72);
+        ctx.lineTo(540, 1008);
+        ctx.moveTo(72, 540);
+        ctx.lineTo(1008, 540);
+        ctx.stroke();
+
+        // Top-left text
+        ctx.fillStyle = '#B54426';
+        ctx.font = `700 24px ${MONO}`;
+        ctx.fillText('CATÁLOGO IMPRESSO', 96, 132);
+        ctx.fillStyle = '#1C1B18';
+        ctx.font = `600 62px ${SANS}`;
+        ctx.fillText('Caderno', 96, 240);
+        ctx.fillText('Técnico', 96, 314);
+        ctx.font = `italic 400 64px ${SERIF}`;
+        ctx.fillText('Nº 04', 96, 392);
+
+        // Top-right terracotta circle
+        ctx.fillStyle = '#B54426';
+        ctx.beginPath();
+        ctx.arc(774, 306, 156, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bottom-left pine rectangle
+        ctx.fillStyle = '#233B30';
+        ctx.fillRect(96, 588, 396, 384);
+        ctx.fillStyle = '#F5F2EB';
+        ctx.font = `500 24px ${MONO}`;
+        ctx.fillText('EDIÇÃO BILÍNGUE', 132, 916);
+
+        // Bottom-right specs
+        ctx.fillStyle = '#1C1B18';
+        ctx.font = `500 32px ${SANS}`;
+        ctx.fillText('240 páginas em papel', 588, 660);
+        ctx.fillText('algodão 120g/m² com', 588, 706);
+        ctx.fillText('costura aparente.', 588, 752);
+
+        ctx.fillStyle = '#6B665E';
+        ctx.font = `600 24px ${MONO}`;
+        ctx.fillText('DISPONÍVEL NA LOJA', 588, 920);
+      },
+    },
+    {
+      filename: '08_Banner-Topo-Site_3x1.png',
+      w: 1800,
+      h: 600,
+      draw: (ctx, w, h) => {
+        fillBg(ctx, w, h, '#EFECE3');
+        drawBorder(ctx, w, h, '#D5D0C3');
+
+        // Left Accent Strip
+        ctx.fillStyle = '#B54426';
+        ctx.fillRect(0, 0, 36, h);
+
+        drawTag(ctx, 108, 92, 'MÍDIA DISPLAY · HOMEPAGE BANNER', '#B54426');
+
+        ctx.fillStyle = '#1C1B18';
+        ctx.font = `600 76px ${SANS}`;
+        ctx.fillText('Oficina Shaker · Temporada 2026', 108, 238);
+
+        ctx.fillStyle = '#5C574F';
+        ctx.font = `400 34px ${SANS}`;
+        ctx.fillText('Design onde cada linha cumpre um propósito claro.', 108, 320);
+
+        ctx.fillStyle = '#1C1B18';
+        ctx.fillRect(108, 412, 340, 84);
+        ctx.fillStyle = '#F5F2EB';
+        ctx.font = `600 22px ${MONO}`;
+        ctx.fillText('CONHECER A MOSTRA →', 148, 462);
+
+        // Right Geometric Composition
+        ctx.fillStyle = '#1C1B18';
+        ctx.fillRect(1320, 84, 396, 432);
+        ctx.fillStyle = '#D96543';
+        ctx.beginPath();
+        ctx.arc(1518, 300, 122, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#EFECE3';
+        ctx.fillRect(1458, 288, 120, 24);
+      },
+    },
+  ];
+
+  const results = [];
+  for (const spec of specs) {
+    const canvas = document.createElement('canvas');
+    canvas.width = spec.w;
+    canvas.height = spec.h;
+    const ctx = canvas.getContext('2d');
+    spec.draw(ctx, spec.w, spec.h);
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    const file = new File([blob], spec.filename, { type: 'image/png' });
+    results.push(file);
+  }
+  return results;
+}
+
+function fillBg(ctx, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, w, h);
+}
+
+function drawBorder(ctx, w, h, color) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, w - 4, h - 4);
+}
+
+function drawGridLines(ctx, w, h, color, step) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = step; x < w; x += step) {
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+  }
+  for (let y = step; y < h; y += step) {
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+  }
+  ctx.stroke();
+}
+
+function drawTag(ctx, x, y, text, color) {
+  ctx.fillStyle = color;
+  ctx.font = `700 22px ${MONO}`;
+  ctx.fillText(text, x, y);
+}
+
+function drawPeg(ctx, x, y, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, 16, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function wrapSimple(ctx, text, x, y, maxW, lineH) {
+  const words = text.split(' ');
+  let line = '';
+  let curY = y;
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxW && line) {
+      ctx.fillText(line, x, curY);
+      line = word;
+      curY += lineH;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, x, curY);
+}
+
+
+/* --- js/app.js --- */
+/**
+ * PRANCHA — Controlador Principal da Mesa de Montagem
+ */
+
+
+
+
+
+// Today's ISO date (local timezone)
+const getTodayIso = () => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
+const state = {
+  artboards: [],
+  viewMode: 'canvas', // 'canvas' | 'iphone' | 'web'
+  iphoneZoom: 1,
+  viewport: {
+    zoom: 0.25,
+    panX: 0,
+    panY: 0,
+  },
+  config: {
+    preset: 'iphone',
+    density: 'balanced',
+    theme: 'linen',
+    sortMode: 'strategic', // 'strategic' | 'manual' | 'name'
+    showHeader: true,
+    projectTitle: 'Campanha de Lançamento',
+    projectSubtitle: '',
+    projectVersion: 'v1',
+    projectDate: getTodayIso(),
+    showIndices: true,
+    showTitles: false,
+    showDimensions: false,
+    showBorders: true,
+    showShadows: false,
+  },
+  scene: null,
+};
+
+let idCounter = 1;
+let draggedIndex = null;
+
+// DOM Elements
+const dom = {
+  fileInput: document.getElementById('file-input'),
+  dropOverlay: document.getElementById('drop-overlay'),
+  btnAddFiles: document.getElementById('btn-add-files'),
+  btnEmptyUpload: document.getElementById('btn-empty-upload'),
+  btnLoadSample: document.getElementById('btn-load-sample'),
+  btnClearAll: document.getElementById('btn-clear-all'),
+  btnExportTrigger: document.getElementById('btn-export-trigger'),
+  exportPopover: document.getElementById('export-popover'),
+  exportSpecSummary: document.getElementById('export-spec-summary'),
+
+  pieceCountBadge: document.getElementById('piece-count-badge'),
+  sortBar: document.getElementById('sort-bar'),
+  artboardList: document.getElementById('artboard-list'),
+  trayFooterTip: document.getElementById('tray-footer-tip'),
+
+  stageContainer: document.getElementById('stage-container'),
+  emptyState: document.getElementById('empty-state'),
+  viewportCanvas: document.getElementById('viewport-canvas'),
+  transformLayer: document.getElementById('canvas-transform-layer'),
+  boardCanvas: document.getElementById('board-canvas'),
+
+  btnZoomOut: document.getElementById('btn-zoom-out'),
+  btnZoomIn: document.getElementById('btn-zoom-in'),
+  btnZoomFit: document.getElementById('btn-zoom-fit'),
+  btnFitScreen: document.getElementById('btn-fit-screen'),
+  hudDimensions: document.getElementById('hud-dimensions'),
+
+  viewportIphone: document.getElementById('viewport-iphone'),
+  iphoneInnerHolder: document.getElementById('iphone-inner-holder'),
+  iphoneSimCanvas: document.getElementById('iphone-sim-canvas'),
+  iphoneDocTitle: document.getElementById('iphone-doc-title'),
+
+  viewportWeb: document.getElementById('viewport-web'),
+  webSimCanvas: document.getElementById('web-sim-canvas'),
+  webDocTitle: document.getElementById('web-doc-title'),
+
+  toggleHeader: document.getElementById('toggle-header'),
+  headerFields: document.getElementById('header-fields'),
+  inputTitle: document.getElementById('input-project-title'),
+  inputSubtitle: document.getElementById('input-project-subtitle'),
+  inputVersion: document.getElementById('input-project-version'),
+  inputDate: document.getElementById('input-project-date'),
+
+  toggleIndices: document.getElementById('toggle-indices'),
+  toggleTitles: document.getElementById('toggle-titles'),
+  toggleDimensions: document.getElementById('toggle-dimensions'),
+  toggleBorders: document.getElementById('toggle-borders'),
+  toggleShadows: document.getElementById('toggle-shadows'),
+
+  toastContainer: document.getElementById('toast-container'),
+};
+
+function init() {
+  dom.inputDate.value = state.config.projectDate;
+
+  bindUploadEvents();
+  bindTopBarEvents();
+  bindInspectorEvents();
+  bindCanvasInteraction();
+  bindKeyboardShortcuts();
+
+  window.addEventListener('resize', () => {
+    if (state.artboards.length > 0 && state.viewMode === 'canvas') {
+      fitBoardToViewport();
+    }
+  });
+}
+
+/* ==========================================================================
+   FILE INGESTION (DRAG & DROP, PICKER, CLIPBOARD PASTE, SAMPLE CAMPAIGN)
+   ========================================================================== */
+
+function bindUploadEvents() {
+  const openPicker = () => dom.fileInput.click();
+  dom.btnAddFiles.addEventListener('click', openPicker);
+  dom.btnEmptyUpload.addEventListener('click', openPicker);
+
+  dom.fileInput.addEventListener('change', async (e) => {
+    if (e.target.files?.length) {
+      await ingestFiles(Array.from(e.target.files));
+      dom.fileInput.value = '';
+    }
+  });
+
+  // Sample Campaign Loader
+  dom.btnLoadSample.addEventListener('click', async () => {
+    dom.btnLoadSample.disabled = true;
+    const origText = dom.btnLoadSample.textContent;
+    dom.btnLoadSample.textContent = 'Montando campanha...';
+    try {
+      const sampleFiles = await generateSampleCampaignFiles();
+      if (state.config.projectTitle === 'Campanha de Lançamento') {
+        state.config.projectTitle = 'Exposição Oficina Shaker';
+        state.config.projectSubtitle = 'Desdobramentos Social, Stories & Web';
+        dom.inputTitle.value = state.config.projectTitle;
+        dom.inputSubtitle.value = state.config.projectSubtitle;
+      }
+      await ingestFiles(sampleFiles);
+    } finally {
+      dom.btnLoadSample.disabled = false;
+      dom.btnLoadSample.textContent = origText;
+    }
+  });
+
+  // Global File Drag & Drop (only triggers overlay for external files, not tray reorder)
+  let dragDepth = 0;
+  const hasFiles = (e) =>
+    e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+
+  window.addEventListener('dragenter', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    dom.dropOverlay.classList.add('is-visible');
+  });
+
+  window.addEventListener('dragover', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+  });
+
+  window.addEventListener('dragleave', (e) => {
+    if (!hasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) {
+      dom.dropOverlay.classList.remove('is-visible');
+    }
+  });
+
+  window.addEventListener('drop', async (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    dom.dropOverlay.classList.remove('is-visible');
+    const files = Array.from(e.dataTransfer.files || []);
+    if (files.length > 0) {
+      await ingestFiles(files);
+    }
+  });
+
+  // Clipboard Paste (Cmd+V straight from Figma / Photoshop!)
+  window.addEventListener('paste', async (e) => {
+    const activeTag = document.activeElement?.tagName;
+    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+    const items = Array.from(e.clipboardData?.items || []);
+    const imageFiles = [];
+    for (const item of items) {
+      if (item.type.startsWith('image/')) {
+        const blob = item.getAsFile();
+        if (blob) {
+          const ext = item.type.split('/')[1] || 'png';
+          const idx = state.artboards.length + imageFiles.length + 1;
+          imageFiles.push(
+            new File([blob], `Prancheta_Colada_${String(idx).padStart(2, '0')}.${ext}`, {
+              type: item.type,
+            })
+          );
+        }
+      }
+    }
+    if (imageFiles.length > 0) {
+      e.preventDefault();
+      await ingestFiles(imageFiles);
+    }
+  });
+
+  // Clear All
+  dom.btnClearAll.addEventListener('click', () => {
+    for (const ab of state.artboards) {
+      if (ab.objectUrl) URL.revokeObjectURL(ab.objectUrl);
+    }
+    state.artboards = [];
+    state.scene = null;
+    syncUiVisibility();
+    renderTrayList();
+    showToast('Mesa limpa.');
+  });
+}
+
+async function ingestFiles(rawFiles) {
+  const validFiles = rawFiles.filter(
+    (f) =>
+      f.type.startsWith('image/') ||
+      /\.(png|jpe?g|webp|svg|avif|gif)$/i.test(f.name)
+  );
+
+  if (validFiles.length === 0) {
+    showToast('Formato não suportado. Envie imagens PNG, JPG, WebP ou SVG.');
+    return;
+  }
+
+  // Natural filename sort within incoming batch
+  validFiles.sort((a, b) => compareNatural(a.name, b.name));
+
+  const wasEmpty = state.artboards.length === 0;
+  const loadedBatch = [];
+
+  for (const file of validFiles) {
+    try {
+      const ab = await decodeArtboardFile(file);
+      loadedBatch.push(ab);
+    } catch (err) {
+      console.warn('Falha ao ler arquivo:', file.name, err);
+    }
+  }
+
+  if (loadedBatch.length === 0) {
+    showToast('Não foi possível decodificar as imagens selecionadas.');
+    return;
+  }
+
+  autoDetectCarousels(loadedBatch);
+  const detectedLinks = loadedBatch.filter((x) => x.linkNext).length;
+
+  state.artboards.push(...loadedBatch);
+  reindexOrder();
+
+  syncUiVisibility();
+  rebuildBoard({ fitAfter: wasEmpty });
+
+  const carouselNote =
+    detectedLinks > 0 ? ` · Carrossel unido automaticamente` : '';
+  showToast(
+    `${loadedBatch.length} ${
+      loadedBatch.length === 1 ? 'prancheta adicionada' : 'pranchetas adicionadas'
+    }${carouselNote}`
+  );
+}
+
+async function decodeArtboardFile(file) {
+  const objectUrl = URL.createObjectURL(file);
+  const img = new Image();
+  img.decoding = 'async';
+
+  await new Promise((resolve, reject) => {
+    img.onload = resolve;
+    img.onerror = reject;
+    img.src = objectUrl;
+  });
+
+  const width = img.naturalWidth || img.width || 1080;
+  const height = img.naturalHeight || img.height || 1080;
+  const thumbUrl = createThumbnailDataUrl(img, width, height);
+
+  return {
+    id: `ab_${idCounter++}`,
+    originalName: file.name,
+    title: cleanArtboardTitle(file.name),
+    width,
+    height,
+    format: classifyDimensions(width, height),
+    image: img,
+    objectUrl,
+    thumbUrl,
+    linkNext: false,
+    _orderIndex: 0,
+    _indexLabel: '01',
+  };
+}
+
+function createThumbnailDataUrl(img, w, h) {
+  const maxThumb = 112;
+  const ratio = Math.min(1, maxThumb / Math.max(w, h, 1));
+  const tw = Math.max(1, Math.round(w * ratio));
+  const th = Math.max(1, Math.round(h * ratio));
+  const c = document.createElement('canvas');
+  c.width = tw;
+  c.height = th;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0, tw, th);
+  return c.toDataURL('image/webp', 0.82);
+}
+
+function reindexOrder() {
+  state.artboards.forEach((ab, idx) => {
+    ab._orderIndex = idx;
+  });
+}
+
+/* ==========================================================================
+   TOP BAR, SIMULATOR MODES & EXPORT POPOVER
+   ========================================================================== */
+
+function bindTopBarEvents() {
+  // View Mode Switcher (Canvas | iPhone | Web)
+  document.querySelectorAll('[data-view-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.viewMode;
+      if (state.viewMode === mode) return;
+      state.viewMode = mode;
+
+      document.querySelectorAll('[data-view-mode]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.viewMode === mode);
+      });
+
+      syncUiVisibility();
+      if (state.artboards.length > 0) {
+        renderActiveViewport({ fitAfter: mode === 'canvas' });
+      }
+    });
+  });
+
+  // iPhone Simulator Pinch Toggle (1x vs 1.85x)
+  document.querySelectorAll('[data-iphone-zoom]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const z = parseFloat(btn.dataset.iphoneZoom) || 1;
+      state.iphoneZoom = z;
+      document.querySelectorAll('[data-iphone-zoom]').forEach((b) => {
+        b.classList.toggle('is-active', b === btn);
+      });
+      dom.iphoneInnerHolder.style.width = `${Math.round(z * 100)}%`;
+    });
+  });
+
+  // Export Popover Toggle
+  dom.btnExportTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isHidden = dom.exportPopover.hasAttribute('hidden');
+    if (isHidden) {
+      updateExportSummaryText();
+      dom.exportPopover.removeAttribute('hidden');
+    } else {
+      dom.exportPopover.setAttribute('hidden', '');
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (
+      !dom.exportPopover.hasAttribute('hidden') &&
+      !dom.exportPopover.contains(e.target) &&
+      e.target !== dom.btnExportTrigger
+    ) {
+      dom.exportPopover.setAttribute('hidden', '');
+    }
+  });
+
+  // Export Option Buttons
+  document.querySelectorAll('[data-export-kind]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const kind = btn.dataset.exportKind;
+      dom.exportPopover.setAttribute('hidden', '');
+      await executeExport(kind);
+    });
+  });
+}
+
+function updateExportSummaryText() {
+  if (!state.scene) return;
+  const s = getSafeCanvasScale(state.scene.width, state.scene.height, 2);
+  const w = Math.round(state.scene.width * s);
+  const h = Math.round(state.scene.height * s);
+  dom.exportSpecSummary.textContent = `${w} × ${h} px`;
+}
+
+async function executeExport(kind) {
+  if (!state.scene || state.artboards.length === 0) return;
+
+  const baseSlug = buildFilenameSlug();
+
+  try {
+    if (kind === 'pdf') {
+      showToast('Gerando PDF vetorial de alta definição...');
+      const { blob } = await exportSceneToPdfBlob(state.scene);
+      triggerDownload(blob, `${baseSlug}.pdf`);
+      showToast(`PDF exportado (${formatBytes(blob.size)})`);
+    } else if (kind === 'png-2x') {
+      showToast('Renderizando PNG Retina 2×...');
+      const { blob, width, height } = await exportSceneToImageBlob(state.scene, {
+        format: 'png',
+        scale: 2,
+      });
+      triggerDownload(blob, `${baseSlug}_${width}x${height}.png`);
+      showToast(`PNG exportado (${width}×${height}px · ${formatBytes(blob.size)})`);
+    } else if (kind === 'jpg-whatsapp') {
+      showToast('Gerando JPG calibrado para mobile...');
+      const { blob, width, height } = await exportSceneToImageBlob(state.scene, {
+        format: 'jpeg',
+        scale: 2.5,
+        maxLongEdge: 4096,
+        quality: 0.93,
+      });
+      triggerDownload(blob, `${baseSlug}_Mobile.jpg`);
+      showToast(`JPG exportado (${width}×${height}px · ${formatBytes(blob.size)})`);
+    } else if (kind === 'dual-pack') {
+      showToast('Gerando Kit Duplo (iPhone PDF + Web PNG)...');
+      const iphoneScene = computeLayout(state.artboards, {
+        ...state.config,
+        preset: 'iphone',
+      });
+      const webScene = computeLayout(state.artboards, {
+        ...state.config,
+        preset: 'web',
+      });
+
+      const pdfRes = await exportSceneToPdfBlob(iphoneScene);
+      triggerDownload(pdfRes.blob, `${baseSlug}_iPhone.pdf`);
+
+      await new Promise((r) => setTimeout(r, 260));
+
+      const pngRes = await exportSceneToImageBlob(webScene, {
+        format: 'png',
+        scale: 1.75,
+      });
+      triggerDownload(pngRes.blob, `${baseSlug}_Web_Panorama.png`);
+
+      // Restore indices matching current active preset
+      state.scene = computeLayout(state.artboards, state.config);
+      showToast('Kit Duplo exportado com sucesso (2 arquivos).');
+    }
+  } catch (err) {
+    console.error('Erro na exportação:', err);
+    showToast('Ocorreu um erro durante a exportação da prancha.');
+  }
+}
+
+function buildFilenameSlug() {
+  const rawTitle = (state.config.projectTitle || 'Prancha').trim();
+  const cleanTitle = rawTitle
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  const ver = (state.config.projectVersion || 'v1')
+    .trim()
+    .replace(/[^a-zA-Z0-9]+/g, '');
+  return `${cleanTitle || 'Prancha'}_${ver || 'v1'}`;
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+/* ==========================================================================
+   RIGHT PANEL INSPECTOR CONTROLS & SORTING
+   ========================================================================== */
+
+function bindInspectorEvents() {
+  // Strategic Presets
+  document.querySelectorAll('[data-preset]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const preset = card.dataset.preset;
+      if (state.config.preset === preset) return;
+      state.config.preset = preset;
+      document.querySelectorAll('[data-preset]').forEach((c) => {
+        c.classList.toggle('is-active', c.dataset.preset === preset);
+      });
+      rebuildBoard({ fitAfter: true });
+    });
+  });
+
+  // Density
+  document.querySelectorAll('[data-density]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const density = btn.dataset.density;
+      state.config.density = density;
+      document.querySelectorAll('[data-density]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.density === density);
+      });
+      rebuildBoard({ fitAfter: true });
+    });
+  });
+
+  // Surface Swatches
+  document.querySelectorAll('[data-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const theme = btn.dataset.theme;
+      state.config.theme = theme;
+      document.querySelectorAll('[data-theme]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.theme === theme);
+      });
+      rebuildBoard({ fitAfter: false });
+    });
+  });
+
+  // Left Tray Sort Mode
+  document.querySelectorAll('[data-sort]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setSortMode(btn.dataset.sort);
+      rebuildBoard({ fitAfter: false });
+    });
+  });
+
+  // Technical Header Toggle & Fields
+  dom.toggleHeader.addEventListener('change', () => {
+    state.config.showHeader = dom.toggleHeader.checked;
+    dom.headerFields.classList.toggle('is-disabled', !state.config.showHeader);
+    rebuildBoard({ fitAfter: false });
+  });
+
+  dom.inputTitle.addEventListener('input', () => {
+    state.config.projectTitle = dom.inputTitle.value;
+    rebuildBoard({ fitAfter: false, skipTrayRebuild: true });
+  });
+
+  dom.inputSubtitle.addEventListener('input', () => {
+    state.config.projectSubtitle = dom.inputSubtitle.value;
+    rebuildBoard({ fitAfter: false, skipTrayRebuild: true });
+  });
+
+  dom.inputDate.addEventListener('change', () => {
+    state.config.projectDate = dom.inputDate.value;
+    rebuildBoard({ fitAfter: false, skipTrayRebuild: true });
+  });
+
+  document.querySelectorAll('[data-ver]').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const ver = pill.dataset.ver;
+      state.config.projectVersion = ver;
+      dom.inputVersion.value = ver;
+      document.querySelectorAll('[data-ver]').forEach((p) => {
+        p.classList.toggle('is-active', p === pill);
+      });
+      rebuildBoard({ fitAfter: false, skipTrayRebuild: true });
+    });
+  });
+
+  // Indexing & Finish Switches
+  const bindSwitch = (el, key) => {
+    el.addEventListener('change', () => {
+      state.config[key] = el.checked;
+      rebuildBoard({ fitAfter: false });
+    });
+  };
+  bindSwitch(dom.toggleIndices, 'showIndices');
+  bindSwitch(dom.toggleTitles, 'showTitles');
+  bindSwitch(dom.toggleDimensions, 'showDimensions');
+  bindSwitch(dom.toggleBorders, 'showBorders');
+  bindSwitch(dom.toggleShadows, 'showShadows');
+}
+
+function setSortMode(mode) {
+  state.config.sortMode = mode;
+  document.querySelectorAll('[data-sort]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.sort === mode);
+  });
+}
+
+/* ==========================================================================
+   BOARD COMPUTATION, TRAY LIST & VIEWPORT RENDERING
+   ========================================================================== */
+
+function syncUiVisibility() {
+  const hasItems = state.artboards.length > 0;
+
+  dom.btnExportTrigger.disabled = !hasItems;
+  dom.btnClearAll.hidden = !hasItems;
+  dom.sortBar.hidden = !hasItems;
+  dom.trayFooterTip.hidden = !hasItems;
+  dom.pieceCountBadge.textContent = String(state.artboards.length).padStart(2, '0');
+
+  dom.emptyState.hidden = hasItems;
+  dom.viewportCanvas.hidden = !hasItems || state.viewMode !== 'canvas';
+  dom.viewportIphone.hidden = !hasItems || state.viewMode !== 'iphone';
+  dom.viewportWeb.hidden = !hasItems || state.viewMode !== 'web';
+}
+
+function rebuildBoard({ fitAfter = false, skipTrayRebuild = false } = {}) {
+  if (state.artboards.length === 0) return;
+
+  state.scene = computeLayout(state.artboards, state.config);
+
+  if (!skipTrayRebuild) {
+    renderTrayList();
+  }
+
+  dom.hudDimensions.textContent = `${state.scene.width} × ${state.scene.height} px`;
+  const docName = `${buildFilenameSlug()}.pdf`;
+  dom.iphoneDocTitle.textContent = docName;
+  dom.webDocTitle.textContent = `prancha.local/aprovacao/${docName}`;
+
+  renderActiveViewport({ fitAfter });
+}
+
+function renderActiveViewport({ fitAfter = false } = {}) {
+  if (!state.scene) return;
+
+  if (state.viewMode === 'canvas') {
+    const previewScale = getSafeCanvasScale(
+      state.scene.width,
+      state.scene.height,
+      Math.min(2, Math.max(1.25, window.devicePixelRatio || 1.5))
+    );
+    renderSceneToCanvas(dom.boardCanvas, state.scene, previewScale);
+    dom.boardCanvas.style.width = `${state.scene.width}px`;
+    dom.boardCanvas.style.height = `${state.scene.height}px`;
+
+    if (fitAfter) {
+      fitBoardToViewport();
+    } else {
+      applyCanvasTransform();
+    }
+  } else if (state.viewMode === 'iphone') {
+    const simScale = getSafeCanvasScale(state.scene.width, state.scene.height, 1.5);
+    renderSceneToCanvas(dom.iphoneSimCanvas, state.scene, simScale);
+  } else if (state.viewMode === 'web') {
+    const webScale = getSafeCanvasScale(state.scene.width, state.scene.height, 1.35);
+    renderSceneToCanvas(dom.webSimCanvas, state.scene, webScale);
+  }
+}
+
+/* ==========================================================================
+   LEFT TRAY LIST + INLINE TITLE EDIT + CAROUSEL PINS + DRAG REORDER
+   ========================================================================== */
+
+function renderTrayList() {
+  dom.artboardList.innerHTML = '';
+
+  if (state.artboards.length === 0) {
+    dom.artboardList.innerHTML = `
+      <div class="tray-empty">
+        <p class="tray-empty__text">Nenhuma peça na mesa.</p>
+        <p class="tray-empty__hint">Suba os arquivos exportados do Figma, Illustrator ou Photoshop para iniciar a montagem.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+
+  state.artboards.forEach((ab, idx) => {
+    const card = document.createElement('div');
+    card.className = 'artboard-card';
+    card.draggable = true;
+    card.dataset.index = String(idx);
+
+    card.innerHTML = `
+      <span class="artboard-card__drag" title="Arrastar para reordenar" aria-hidden="true">
+        <svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor">
+          <circle cx="3" cy="3" r="1.2"/><circle cx="7" cy="3" r="1.2"/>
+          <circle cx="3" cy="7" r="1.2"/><circle cx="7" cy="7" r="1.2"/>
+          <circle cx="3" cy="11" r="1.2"/><circle cx="7" cy="11" r="1.2"/>
+        </svg>
+      </span>
+      <div class="artboard-card__thumb-well">
+        <img class="artboard-card__thumb" src="${ab.thumbUrl}" alt="" />
+      </div>
+      <div class="artboard-card__meta">
+        <div class="artboard-card__top">
+          <span class="artboard-card__idx">${ab._indexLabel || String(idx + 1).padStart(2, '0')}</span>
+          <input
+            type="text"
+            class="artboard-card__title-input"
+            value="${escapeAttr(ab.title)}"
+            aria-label="Nome da prancheta"
+            title="Clique para editar o rótulo desta peça"
+          />
+        </div>
+        <div class="artboard-card__spec">${ab.format.shortBadge} · ${ab.width}×${ab.height}</div>
+      </div>
+      <button type="button" class="artboard-card__remove" title="Remover peça" aria-label="Remover peça">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </button>
+    `;
+
+    // Prevent drag start when editing input
+    const titleInput = card.querySelector('.artboard-card__title-input');
+    titleInput.addEventListener('mousedown', (e) => e.stopPropagation());
+    titleInput.addEventListener('input', () => {
+      ab.title = titleInput.value;
+      if (!state.config.showTitles && ab.title.trim()) {
+        // Re-render quietly if titles are visible
+      }
+      rebuildBoard({ fitAfter: false, skipTrayRebuild: true });
+    });
+
+    // Remove piece
+    card.querySelector('.artboard-card__remove').addEventListener('click', () => {
+      if (idx > 0 && state.artboards[idx - 1].linkNext && idx === state.artboards.length - 1) {
+        state.artboards[idx - 1].linkNext = false;
+      }
+      if (ab.objectUrl) URL.revokeObjectURL(ab.objectUrl);
+      state.artboards.splice(idx, 1);
+      reindexOrder();
+      syncUiVisibility();
+      if (state.artboards.length > 0) {
+        rebuildBoard({ fitAfter: false });
+      } else {
+        renderTrayList();
+      }
+    });
+
+    // Drag & Drop Reorder Events
+    card.addEventListener('dragstart', (e) => {
+      draggedIndex = idx;
+      card.classList.add('is-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(idx));
+    });
+
+    card.addEventListener('dragend', () => {
+      draggedIndex = null;
+      card.classList.remove('is-dragging');
+      dom.artboardList
+        .querySelectorAll('.is-drop-target')
+        .forEach((el) => el.classList.remove('is-drop-target'));
+    });
+
+    card.addEventListener('dragover', (e) => {
+      if (draggedIndex === null || draggedIndex === idx) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      card.classList.add('is-drop-target');
+    });
+
+    card.addEventListener('dragleave', () => {
+      card.classList.remove('is-drop-target');
+    });
+
+    card.addEventListener('drop', (e) => {
+      if (draggedIndex === null || draggedIndex === idx) return;
+      e.preventDefault();
+      e.stopPropagation();
+      card.classList.remove('is-drop-target');
+
+      const [moved] = state.artboards.splice(draggedIndex, 1);
+      state.artboards.splice(idx, 0, moved);
+      // Ensure last item never has dangling linkNext
+      if (state.artboards.length > 0) {
+        state.artboards[state.artboards.length - 1].linkNext = false;
+      }
+      reindexOrder();
+
+      if (state.config.sortMode !== 'manual') {
+        setSortMode('manual');
+        showToast('Ordem alterada para Manual.');
+      }
+      rebuildBoard({ fitAfter: false });
+    });
+
+    frag.appendChild(card);
+
+    // Carousel Joiner Connector between adjacent items
+    if (idx < state.artboards.length - 1) {
+      const join = document.createElement('div');
+      const isLinked = Boolean(ab.linkNext);
+      join.className = `carousel-join${isLinked ? ' is-linked' : ''}`;
+      join.innerHTML = `
+        <button type="button" class="carousel-join__btn" title="Mantém estas pranchetas conectadas lado a lado como carrossel">
+          ${isLinked ? '● Carrossel unido' : '+ Unir carrossel'}
+        </button>
+      `;
+      join.querySelector('button').addEventListener('click', () => {
+        ab.linkNext = !ab.linkNext;
+        rebuildBoard({ fitAfter: false });
+      });
+      frag.appendChild(join);
+    }
+  });
+
+  dom.artboardList.appendChild(frag);
+}
+
+/* ==========================================================================
+   FIGMA-STYLE CANVAS PAN & ZOOM INTERACTION
+   ========================================================================== */
+
+function bindCanvasInteraction() {
+  let isPanning = false;
+  let startClientX = 0;
+  let startClientY = 0;
+  let originPanX = 0;
+  let originPanY = 0;
+
+  dom.viewportCanvas.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.canvas-hud')) return;
+    isPanning = true;
+    startClientX = e.clientX;
+    startClientY = e.clientY;
+    originPanX = state.viewport.panX;
+    originPanY = state.viewport.panY;
+    dom.viewportCanvas.classList.add('is-panning');
+    dom.viewportCanvas.setPointerCapture(e.pointerId);
+  });
+
+  dom.viewportCanvas.addEventListener('pointermove', (e) => {
+    if (!isPanning) return;
+    state.viewport.panX = originPanX + (e.clientX - startClientX);
+    state.viewport.panY = originPanY + (e.clientY - startClientY);
+    applyCanvasTransform();
+  });
+
+  const stopPan = (e) => {
+    if (!isPanning) return;
+    isPanning = false;
+    dom.viewportCanvas.classList.remove('is-panning');
+    try {
+      dom.viewportCanvas.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore if not captured
+    }
+  };
+  dom.viewportCanvas.addEventListener('pointerup', stopPan);
+  dom.viewportCanvas.addEventListener('pointercancel', stopPan);
+
+  // Trackpad Pinch-Zoom (Ctrl/Meta + Wheel) & Two-Finger Pan
+  dom.viewportCanvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) {
+        const rect = dom.viewportCanvas.getBoundingClientRect();
+        const cursorX = e.clientX - rect.left;
+        const cursorY = e.clientY - rect.top;
+        const factor = Math.exp(-e.deltaY * 0.0045);
+        zoomAroundPoint(state.viewport.zoom * factor, cursorX, cursorY);
+      } else {
+        state.viewport.panX -= e.deltaX;
+        state.viewport.panY -= e.deltaY;
+        applyCanvasTransform();
+      }
+    },
+    { passive: false }
+  );
+
+  dom.btnZoomIn.addEventListener('click', () => stepZoom(1.25));
+  dom.btnZoomOut.addEventListener('click', () => stepZoom(1 / 1.25));
+  dom.btnZoomFit.addEventListener('click', fitBoardToViewport);
+  dom.btnFitScreen.addEventListener('click', fitBoardToViewport);
+}
+
+function stepZoom(multiplier) {
+  const rect = dom.viewportCanvas.getBoundingClientRect();
+  zoomAroundPoint(
+    state.viewport.zoom * multiplier,
+    rect.width / 2,
+    rect.height / 2
+  );
+}
+
+function zoomAroundPoint(nextZoomRaw, anchorX, anchorY) {
+  const prevZoom = state.viewport.zoom;
+  const nextZoom = Math.min(2.5, Math.max(0.06, nextZoomRaw));
+
+  const worldX = (anchorX - state.viewport.panX) / prevZoom;
+  const worldY = (anchorY - state.viewport.panY) / prevZoom;
+
+  state.viewport.zoom = nextZoom;
+  state.viewport.panX = anchorX - worldX * nextZoom;
+  state.viewport.panY = anchorY - worldY * nextZoom;
+  applyCanvasTransform();
+}
+
+function fitBoardToViewport() {
+  if (!state.scene) return;
+  const rect = dom.viewportCanvas.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
+
+  const padX = 72;
+  const padY = 84;
+  const availW = Math.max(120, rect.width - padX * 2);
+  const availH = Math.max(120, rect.height - padY * 2);
+
+  const scaleX = availW / state.scene.width;
+  const scaleY = availH / state.scene.height;
+  const fitZoom = Math.min(1, Math.max(0.06, Math.min(scaleX, scaleY)));
+
+  state.viewport.zoom = fitZoom;
+  state.viewport.panX = Math.round((rect.width - state.scene.width * fitZoom) / 2);
+  state.viewport.panY = Math.round((rect.height - state.scene.height * fitZoom) / 2 - 12);
+  applyCanvasTransform();
+}
+
+function applyCanvasTransform() {
+  const { panX, panY, zoom } = state.viewport;
+  dom.transformLayer.style.transform = `translate3d(${panX.toFixed(1)}px, ${panY.toFixed(1)}px, 0) scale(${zoom.toFixed(4)})`;
+  dom.btnZoomFit.textContent = `${Math.round(zoom * 100)}%`;
+}
+
+/* ==========================================================================
+   KEYBOARD SHORTCUTS & UTILITIES
+   ========================================================================== */
+
+function bindKeyboardShortcuts() {
+  window.addEventListener('keydown', (e) => {
+    const tag = document.activeElement?.tagName;
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+
+    // Cmd/Ctrl + E -> Quick PDF Export
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e') {
+      if (state.artboards.length > 0) {
+        e.preventDefault();
+        executeExport('pdf');
+      }
+      return;
+    }
+
+    if (isTyping || state.artboards.length === 0) return;
+
+    if (e.key === '0') {
+      e.preventDefault();
+      fitBoardToViewport();
+    } else if (e.key === '=' || e.key === '+') {
+      e.preventDefault();
+      stepZoom(1.2);
+    } else if (e.key === '-') {
+      e.preventDefault();
+      stepZoom(1 / 1.2);
+    }
+  });
+}
+
+function showToast(message) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<span class="toast__dot"></span><span>${escapeHtml(message)}</span>`;
+  dom.toastContainer.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.2s ease';
+    setTimeout(() => el.remove(), 220);
+  }, 3200);
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeAttr(str) {
+  return escapeHtml(str).replace(/"/g, '&quot;');
+}
+
+// Responsive Mobile/Tablet Drawer Switcher (<= 960px)
+const workbenchEl = document.querySelector('.workbench');
+document.querySelectorAll('[data-mobile-pane]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const pane = btn.dataset.mobilePane;
+    if (workbenchEl) workbenchEl.dataset.mobileActive = pane;
+    document.querySelectorAll('[data-mobile-pane]').forEach((b) => {
+      b.classList.toggle('is-active', b === btn);
+    });
+    if (pane === 'stage' && state.artboards.length > 0 && state.viewMode === 'canvas') {
+      requestAnimationFrame(() => fitBoardToViewport());
+    }
+  });
+});
+
+init();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "PRANCHA — Oficina de Aprovação",
+  "short_name": "PRANCHA",
+  "description": "Mesa de montagem estratégica de pranchetas para aprovação em iPhone e Web.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F8F6F1",
+  "theme_color": "#F8F6F1",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
